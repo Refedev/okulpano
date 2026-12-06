@@ -1,0 +1,1 @@
+{"name":"okulpano","version":"1.0.0","private":true,"type":"module","description":"Offline-first school signage for Raspberry Pi","scripts":{"check":"node --check dist/app.js && node --check dist/widgets.js && node --check dist/import.js && node --check dist/api.js && node --check dist/defaults.js && node --check dist/rotation.js && node --check dist/setup.js"}}

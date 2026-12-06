@@ -1,0 +1,2562 @@
+{
+  "settings": {
+    "school": "Kadri Şaman MTSO MTAL",
+    "subtitle": "",
+    "accent": "#247b64",
+    "theme": "light",
+    "ratio": "16:9",
+    "ticker": "İyi bir hafta, güzel bir başlangıç. • Kitap okumaya her gün 20 dakika ayırmayı unutmayın. • Bu pano örnek veriler içerir.",
+    "logo": "",
+    "periods": [
+      [
+        "08:30",
+        "09:10"
+      ],
+      [
+        "09:20",
+        "10:00"
+      ],
+      [
+        "10:10",
+        "10:50"
+      ],
+      [
+        "11:00",
+        "11:40"
+      ],
+      [
+        "12:30",
+        "13:10"
+      ],
+      [
+        "13:20",
+        "14:00"
+      ],
+      [
+        "14:10",
+        "14:50"
+      ],
+      [
+        "15:00",
+        "15:40"
+      ]
+    ]
+  },
+  "widgets": [
+    {
+      "id": "f3d1e73b-f5a5-4977-90f1-9beeb6fcedb0",
+      "type": "classrooms",
+      "title": "Derslik planı",
+      "x": 0,
+      "y": 0,
+      "w": 5,
+      "h": 8,
+      "color": "#ffffff",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 12
+    },
+    {
+      "id": "b2536608-bb6a-42cd-a4a6-b2d0f7dc0ac6",
+      "type": "announcements",
+      "title": "Okuldan haberler",
+      "x": 5,
+      "y": 0,
+      "w": 4,
+      "h": 5,
+      "color": "#ffffff",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 6
+    },
+    {
+      "id": "c8fb206a-803e-4517-a898-9c92c40d9fb8",
+      "type": "duty",
+      "title": "Nöbetçi öğretmenler",
+      "x": 9,
+      "y": 0,
+      "w": 3,
+      "h": 5,
+      "color": "#e7f2ed",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 5
+    },
+    {
+      "id": "68d4ab9a-3155-4647-b96f-9dfce774bf18",
+      "type": "countdown",
+      "title": "Birlikte kutluyoruz",
+      "x": 5,
+      "y": 5,
+      "w": 4,
+      "h": 3,
+      "color": "#193e38",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 6
+    },
+    {
+      "id": "a1343862-0c99-4241-b9e1-80487254b133",
+      "type": "quote",
+      "title": "Günün sözü",
+      "x": 9,
+      "y": 5,
+      "w": 3,
+      "h": 3,
+      "color": "#eaf0dc",
+      "text": "Hayatta en hakiki mürşit ilimdir.",
+      "subtitle": "Mustafa Kemal Atatürk",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 6
+    },
+    {
+      "id": "default-details-classrooms",
+      "type": "classrooms",
+      "title": "Derslik planı",
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 8,
+      "color": "#ffffff",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 12,
+      "page": "details"
+    },
+    {
+      "id": "default-details-duty",
+      "type": "duty",
+      "title": "Nöbetçi öğretmenler",
+      "x": 8,
+      "y": 0,
+      "w": 4,
+      "h": 6,
+      "color": "#ffffff",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 6,
+      "page": "details"
+    },
+    {
+      "id": "default-details-clock",
+      "type": "clock",
+      "title": "Dijital saat",
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "h": 2,
+      "color": "#ffffff",
+      "text": "İçeriğinizi buradan düzenleyin.",
+      "subtitle": "",
+      "items": "Birinci öğe\nİkinci öğe\nÜçüncü öğe",
+      "value": "24",
+      "unit": "",
+      "target": "2027-04-23T09:00",
+      "label": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "media": [],
+      "interval": 8,
+      "fit": "cover",
+      "period": 0,
+      "limit": 6,
+      "page": "details"
+    }
+  ],
+  "classrooms": [
+    {
+      "id": "436a507b-66fb-46b3-bfe9-5a8322e14abd",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 1,
+      "derslik": "7",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "5ef50bcc-9c7a-4019-baea-d230533915a8",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 1,
+      "derslik": "8",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "fbd19de7-b1c5-4a87-83d8-818127a7a339",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 1,
+      "derslik": "9",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "3eeee815-fd45-404e-a83f-d6d9648b644a",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 1,
+      "derslik": "10",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "5bc18900-e7d0-4b24-91a5-02807a5243b0",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 1,
+      "derslik": "11",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "f50f89ed-af2e-4ca0-b792-0ad950e179ee",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 1,
+      "derslik": "12",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "e20ae7b5-fd3a-4223-bbeb-a5619fd18589",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 2,
+      "derslik": "8",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "4738a8b0-0980-4478-bfd0-06bd054d87c4",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 2,
+      "derslik": "9",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "451de877-a7f8-4cc2-8080-29b13b918be5",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 2,
+      "derslik": "10",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "b5b785b9-ea13-4491-9cd6-232267305f1c",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 2,
+      "derslik": "11",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "5e35c29c-3f8f-4ccb-a66d-88f38b79d72f",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 2,
+      "derslik": "12",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "9be439c1-163b-4f75-b9e7-5082451ee5ce",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 2,
+      "derslik": "13",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "a6b70b69-58e0-4922-bdcc-45e0e1766eb0",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 3,
+      "derslik": "9",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "84f653b2-86f3-41e0-93a5-b9a12eb62f49",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 3,
+      "derslik": "10",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "0cdf6e83-7a28-4cbb-9d9f-96b05429c758",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 3,
+      "derslik": "11",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "8e2c9204-7fe5-424e-9608-6f6d397463bf",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 3,
+      "derslik": "12",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "80f85e5a-6928-4f02-a0a5-d7a2df6e854f",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 3,
+      "derslik": "13",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "4bba2f38-5400-4ec1-9513-ed8555483adb",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 3,
+      "derslik": "14",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "e13fb4d3-7a9a-4a8b-a05d-c04f7732dd82",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 4,
+      "derslik": "10",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "33405c66-a692-4264-a213-22fc5e449e7a",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 4,
+      "derslik": "11",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "319d0dc0-2e6e-477d-ae97-0bdf0a69e1e1",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 4,
+      "derslik": "12",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "2b5eb00e-7100-4ae5-8e8c-6ec6baaedbe2",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 4,
+      "derslik": "13",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "ab94f86c-3484-4c09-97e4-1ad9c3f53e8b",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 4,
+      "derslik": "14",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "b1ed7b79-b851-45bd-9715-27b95d59400f",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 4,
+      "derslik": "7",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "6813b4fc-db99-472d-b68e-d8e21f80e83f",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 5,
+      "derslik": "11",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "310ec29e-27b3-4d2d-b2c9-73ab9b7da53a",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 5,
+      "derslik": "12",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "02305253-ced8-492d-b992-3467c2e902a0",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 5,
+      "derslik": "13",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "9d66b824-7cad-4149-ba93-0b99a660b96f",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 5,
+      "derslik": "14",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "1703727e-1340-46bd-ac6c-4f2d7de846f9",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 5,
+      "derslik": "7",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "98119dfc-3023-4962-9a16-3e1b08f09cb3",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 5,
+      "derslik": "8",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "00430061-e5c9-4bc6-9d17-bd6da0269951",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 6,
+      "derslik": "12",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "ce06922c-e72e-4abd-9826-73f2ff452bc0",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 6,
+      "derslik": "13",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "76a401f0-9b47-432d-93a6-3f123a7fa973",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 6,
+      "derslik": "14",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "92d9934e-dd54-4fb0-b645-a1c6990a4653",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 6,
+      "derslik": "7",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "f919d375-7a4b-40d4-b4e2-11acef2336a6",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 6,
+      "derslik": "8",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "7126db40-2571-41cd-86db-9806efe7ecbd",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 6,
+      "derslik": "9",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "2c04fb04-3557-4328-8525-6e2ecb444e8b",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 7,
+      "derslik": "13",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "5c724776-afa4-4ab1-9067-53a5ac4bbb68",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 7,
+      "derslik": "14",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "95e5564b-60f9-468c-a168-93cec4e914e1",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 7,
+      "derslik": "7",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "65cd9581-32a0-4e6b-b156-bc9dadd23c6e",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 7,
+      "derslik": "8",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "8621cc1f-7c07-46d5-92a9-962df7922b6a",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 7,
+      "derslik": "9",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "7ccb69d7-5433-444e-bbe9-24565d5199fb",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 7,
+      "derslik": "10",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "162d62a9-b8a2-4be7-9e4b-9709b2def8c3",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 8,
+      "derslik": "14",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "f5cf12a8-c057-49ed-a34d-fdf1477de3ca",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 8,
+      "derslik": "7",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "cc7970c5-3515-4bc6-b060-1a9c5545fa05",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 8,
+      "derslik": "8",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "a0b15f83-7da6-4777-85cb-2f9bb0e74738",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 8,
+      "derslik": "9",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "4852b783-ec07-4b08-a7f5-7a441da13790",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 8,
+      "derslik": "10",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "60ffa295-fe0d-4d5d-a5e9-22df43a288d5",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 8,
+      "derslik": "11",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "18184049-8269-4ad4-8ee9-58f569097fff",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 1,
+      "derslik": "8",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "aa86f3c3-64ac-40ff-aafc-34f6353732d7",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 1,
+      "derslik": "9",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "2458b2bb-a9f9-4feb-b4a3-9a660d18c131",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 1,
+      "derslik": "10",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "dd7ac51d-feb7-4193-baca-5b1a2f809b02",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 1,
+      "derslik": "11",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "de878ba6-9bc5-4424-bfc9-070ab1584a4f",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 1,
+      "derslik": "12",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "6851d2d8-6a4a-45c9-95f7-dec8467ede51",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 1,
+      "derslik": "13",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "d061b67c-4b09-4b5e-b09e-72fff189e71a",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 2,
+      "derslik": "9",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "05dc3374-16e2-4634-bda9-260924dade12",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 2,
+      "derslik": "10",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "5f4a9723-db4c-4b37-b2b2-840facf6f592",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 2,
+      "derslik": "11",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "8e507d70-8644-450d-8111-b59406128abd",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 2,
+      "derslik": "12",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "f9a325e2-0766-4c4b-8250-cc143df49ea3",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 2,
+      "derslik": "13",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "afe56db7-9492-49a1-a4da-ef6de61b1f12",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 2,
+      "derslik": "14",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "0bfd349a-f929-448c-9bee-52748da1818e",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 3,
+      "derslik": "10",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "82139b35-39a8-4e30-a5b7-6415a04706cf",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 3,
+      "derslik": "11",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "f66fce4c-4a33-411c-a4a7-53ce9732fa00",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 3,
+      "derslik": "12",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "949ff71a-a6a4-4730-bf47-6a9b24eedab1",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 3,
+      "derslik": "13",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "0c9f5acf-074a-4ab9-97de-f111a9e1581f",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 3,
+      "derslik": "14",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "579125a3-5562-42c6-a8c9-ca0833a88f7a",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 3,
+      "derslik": "7",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "6c965791-b04b-41b6-9cd5-beb18e29215d",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 4,
+      "derslik": "11",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "328466cc-47c8-415a-b5b4-63ec1652ebc2",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 4,
+      "derslik": "12",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "e5424aaa-6f3d-4dd8-a1a3-be9c8ac3a829",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 4,
+      "derslik": "13",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "7594e969-78e1-4d57-906c-28a0733c394a",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 4,
+      "derslik": "14",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "c70da208-ae5f-4828-8248-49b5b1f4a1dd",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 4,
+      "derslik": "7",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "9e013c60-ac23-4f6b-8772-b4a442bd6be9",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 4,
+      "derslik": "8",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "c31bb746-10bb-4489-a56a-e8a87825facf",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 5,
+      "derslik": "12",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "bb273deb-a057-480a-a88a-a041c67d5c9c",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 5,
+      "derslik": "13",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "9179b2e8-d1de-4806-8dc6-e56f8ab1c145",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 5,
+      "derslik": "14",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "9df7ce10-abcb-470d-ae9d-bac677ca6a71",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 5,
+      "derslik": "7",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "8ca9c884-8ab8-4c8a-9cae-dcd5d6f21f89",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 5,
+      "derslik": "8",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "2b3614b8-e3fd-4466-9903-279209028e92",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 5,
+      "derslik": "9",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "38d71d4a-4848-462b-9e06-6f5a9e3b8fa2",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 6,
+      "derslik": "13",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "ce439d8b-c84d-4a31-9eff-6286db2b4101",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 6,
+      "derslik": "14",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "f454d42c-e645-40c8-9b0d-705faaa48dad",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 6,
+      "derslik": "7",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "5338c6ee-269b-4b49-83c8-11af991db2ae",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 6,
+      "derslik": "8",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "9e03f4e5-8cbc-4b5a-92e9-c9158b669817",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 6,
+      "derslik": "9",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "4b41ed11-6f68-44ac-96c7-04d49bb596a0",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 6,
+      "derslik": "10",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "3ef9067b-8e31-49b6-bb8f-8c01142eef26",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 7,
+      "derslik": "14",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "1e80d24e-c770-4701-8f91-be77505db308",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 7,
+      "derslik": "7",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "86d03075-f2fc-4764-b9bb-e500b34c0193",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 7,
+      "derslik": "8",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "e81b2885-849c-48a8-b578-8ac8f2b5f029",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 7,
+      "derslik": "9",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "6aca990b-6f48-47ce-832b-83ae8f491111",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 7,
+      "derslik": "10",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "f113a4f7-c5ea-4373-a66f-3222785196d1",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 7,
+      "derslik": "11",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "fe06bdf9-93a2-4af4-8318-1cf19325ba9a",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 8,
+      "derslik": "7",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "c2c3a72a-965e-4f94-a52d-621d96c6371f",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 8,
+      "derslik": "8",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "c741a0a1-f761-416c-9963-e0c7d35d6d85",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 8,
+      "derslik": "9",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "8d2a1428-28d8-434c-ab90-68d1b4133b80",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 8,
+      "derslik": "10",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "d23d48ef-222e-4cc9-a842-bb324e320a63",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 8,
+      "derslik": "11",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "53de8d95-1ddd-4098-b7c2-5faaf5cb41f8",
+      "gun": "Salı",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 8,
+      "derslik": "12",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "b0a04c79-d1a8-40ce-962b-d0f3cf2ee5cd",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 1,
+      "derslik": "9",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "b83bb28d-2ca5-44c0-b307-f82b153d6baf",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 1,
+      "derslik": "10",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "cddd6860-f74a-4362-ac9d-ce379433c783",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 1,
+      "derslik": "11",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "7450914c-f552-4055-8229-ed5f7c825659",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 1,
+      "derslik": "12",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "fc7da110-2947-4ca4-b161-0465b373fad6",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 1,
+      "derslik": "13",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "b6cd4224-dbe7-49a0-bb9f-5c69ff3bb6a2",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 1,
+      "derslik": "14",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "5d96346a-61bc-49b2-ad9b-0654e8b7347e",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 2,
+      "derslik": "10",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "93144bd1-cba1-445a-960e-731e02816493",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 2,
+      "derslik": "11",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "025a5fc4-28f1-4097-a0ca-c04621c7ce50",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 2,
+      "derslik": "12",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "7a28636e-e1a7-43d7-b84d-44ac7b63857d",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 2,
+      "derslik": "13",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "4ebb8e42-f097-49a7-8e71-1a7bd02ad0d5",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 2,
+      "derslik": "14",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "692f27d9-fa1c-4ecf-a27b-8e9f0bf6239f",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 2,
+      "derslik": "7",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "187bc240-732c-4343-8718-7d88107b26e9",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 3,
+      "derslik": "11",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "c8d42344-b1c7-40e8-aae8-548b4379372c",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 3,
+      "derslik": "12",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "9151457e-bd7d-49c6-8865-13639c375166",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 3,
+      "derslik": "13",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "bb07d317-860a-4614-950b-e0087e7cefdb",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 3,
+      "derslik": "14",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "423c9321-180a-47b5-874c-5cad1a5ca4b7",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 3,
+      "derslik": "7",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "4e94c7e6-5d39-4c1f-b4c0-5e944cd0463a",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 3,
+      "derslik": "8",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "4428ce6e-7abe-496e-9119-4894e5268c6b",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 4,
+      "derslik": "12",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "61cbd1e1-9ba1-4339-b961-17ca2faf9497",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 4,
+      "derslik": "13",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "1ecc7c84-7c85-407a-8148-0d2a5acd1e03",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 4,
+      "derslik": "14",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "5f5e5efb-a9d4-4b1e-904f-7d058c954b45",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 4,
+      "derslik": "7",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "e5cf8c6a-d1b8-4b03-a59a-d3dac0a65232",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 4,
+      "derslik": "8",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "8af54ab7-23b2-437e-9ec4-7b3b096c65ea",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 4,
+      "derslik": "9",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "6c5c7594-82f4-49e0-8b51-5ec26e6e953c",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 5,
+      "derslik": "13",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "eeedbb64-04bd-44b1-9716-505c26db4684",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 5,
+      "derslik": "14",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "2fcd94de-a949-4a51-ba08-49229e1a30e9",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 5,
+      "derslik": "7",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "46d737a9-eaff-4b2c-bf97-9d09dda9e3c7",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 5,
+      "derslik": "8",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "028516c4-6b03-4df3-8f8c-88024c21d56e",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 5,
+      "derslik": "9",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "33ddbd6a-157b-4663-8c55-5b1421806de0",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 5,
+      "derslik": "10",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "92ab6930-dcbc-4f4c-bb00-4dd735a4800a",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 6,
+      "derslik": "14",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "92b375d7-a92b-4f21-9afb-753d7f1afcf5",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 6,
+      "derslik": "7",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "f4475514-0307-4c77-b8d9-8e8d10550877",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 6,
+      "derslik": "8",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "ca3277e5-1de4-47de-be63-f39147022643",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 6,
+      "derslik": "9",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "8edddb90-2503-4046-9155-5537952eaa2e",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 6,
+      "derslik": "10",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "d0c44ea7-73b8-4cf1-818e-f3ab7c4bd562",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 6,
+      "derslik": "11",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "aa4aceab-b70b-4c5b-a326-06642eb9bf40",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 7,
+      "derslik": "7",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "5e9c77b0-76b8-4de6-86bb-ecc29d374c05",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 7,
+      "derslik": "8",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "9c0d9fdc-ecc1-4405-88f8-4dbff1aa434e",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 7,
+      "derslik": "9",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "ca271ae2-cb66-4c2e-b777-e4258e03c9ed",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 7,
+      "derslik": "10",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "53d75fa7-5b1d-47bb-b629-a4f515aff601",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 7,
+      "derslik": "11",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "03de0141-f776-40fa-bb5b-58a92bf95439",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 7,
+      "derslik": "12",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "abcc6888-4e0a-46ee-ab54-36793b1f792e",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 8,
+      "derslik": "8",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "db2d177a-89e5-4048-9c4e-5a2df84e8ea6",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 8,
+      "derslik": "9",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "d04ad1ac-f769-4162-b83f-ba0c61966139",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 8,
+      "derslik": "10",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "dd3c093c-b5f7-4ac9-b3f5-c1256253a395",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 8,
+      "derslik": "11",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "e932793f-9be3-4620-a849-3bd5d64bbf1f",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 8,
+      "derslik": "12",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "94541f46-540c-424c-ac8c-5c24506f23f1",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 8,
+      "derslik": "13",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "0147161c-5c07-4d69-9e5b-bbb128ab8c85",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 1,
+      "derslik": "10",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "ef145cbe-ecaa-417c-9e45-b5a9a58e0e4e",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 1,
+      "derslik": "11",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "4769037c-80f7-4f05-91df-a9ff326216b6",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 1,
+      "derslik": "12",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "fbd03d17-acb5-4099-83ec-27d1e3e47f4a",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 1,
+      "derslik": "13",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "8115432a-da80-494e-b73c-9f52919bb0f6",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 1,
+      "derslik": "14",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "3a33c953-52e5-4a44-87e8-be82ce071ac6",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 1,
+      "derslik": "7",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "ee300634-2cb3-4a2e-804e-b46364ca6a19",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 2,
+      "derslik": "11",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "eb7a05c1-3709-4ced-bc69-1a3e18cd8c2c",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 2,
+      "derslik": "12",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "70bdae18-2542-4320-9d04-16ff706475a5",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 2,
+      "derslik": "13",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "4849568e-c0f7-485c-9c5e-06dddb388bc4",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 2,
+      "derslik": "14",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "c1ed53b3-d3d5-4034-9563-f45e19f891a3",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 2,
+      "derslik": "7",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "3a183acf-25d0-4857-b0c6-6d35f067819e",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 2,
+      "derslik": "8",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "f5e65230-e076-487f-a62d-ad86f1fdfc27",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 3,
+      "derslik": "12",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "bb878c30-9d43-4a54-b814-4c330d1aded5",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 3,
+      "derslik": "13",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "3ed2c728-8055-4eab-bd99-ff8a17885119",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 3,
+      "derslik": "14",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "b9ae5659-e113-4d4e-8731-14ea3cfb1bf0",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 3,
+      "derslik": "7",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "f6042153-86ed-49a8-8c12-cb94f33323c9",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 3,
+      "derslik": "8",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "dc08a652-d513-4f9d-9e28-f5f2fcc7f724",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 3,
+      "derslik": "9",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "67ebcf1d-5ffc-42d7-b13d-986cdf63b328",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 4,
+      "derslik": "13",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "d532223e-355f-4730-b192-13552b6a96e5",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 4,
+      "derslik": "14",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "e8614c5a-6922-449c-ab36-f762d13c0e36",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 4,
+      "derslik": "7",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "aecb048d-fd78-4232-b320-1019795620a5",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 4,
+      "derslik": "8",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "d9e265d7-db11-4d3e-9848-662cc7516b5b",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 4,
+      "derslik": "9",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "df3bb095-790f-4212-93dd-18e7a334d1fc",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 4,
+      "derslik": "10",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "ad11c647-534a-4305-bc33-555a20afb648",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 5,
+      "derslik": "14",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "8ae57ffc-88fc-4bc3-98b7-ab1339837dbd",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 5,
+      "derslik": "7",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "857c9b5b-f9e0-474a-95bf-8c69005d3c82",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 5,
+      "derslik": "8",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "6f4b505b-ecb7-4e3b-b72b-cce3b9c10f96",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 5,
+      "derslik": "9",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "992d0daf-3c2b-4d61-b361-6e35f215805f",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 5,
+      "derslik": "10",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "21b76bfb-a851-443b-abdb-c77742d0f6fc",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 5,
+      "derslik": "11",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "cdae006d-2552-41aa-aff7-c927f39fed07",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 6,
+      "derslik": "7",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "12ee1294-6e14-484c-90db-3fb90308c54d",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 6,
+      "derslik": "8",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "88e8a04b-3edf-4942-99fc-f915606dee21",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 6,
+      "derslik": "9",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "7e1d97c9-f1c4-4abc-b7cf-5fb7f2a18b54",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 6,
+      "derslik": "10",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "c674f277-8486-466c-b71e-65ac371ccc61",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 6,
+      "derslik": "11",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "0e7997b2-d06e-410c-8ea3-83c0cb7bd4f0",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 6,
+      "derslik": "12",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "8192119d-b16d-4285-8021-7cacb4c1e059",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 7,
+      "derslik": "8",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "0960bc1c-66e6-462e-8fcb-017fedb51b74",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 7,
+      "derslik": "9",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "c7de5dbf-2d80-4d0e-813c-da94fc1426d7",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 7,
+      "derslik": "10",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "767b04e9-69b7-4caa-bd72-6686fad5987d",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 7,
+      "derslik": "11",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "2a73f2c1-9c44-489e-a18f-98fefb750c4c",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 7,
+      "derslik": "12",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "4a7613e9-a2ad-4a52-8371-7b0f83ad671f",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 7,
+      "derslik": "13",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "8e72d923-4cc7-4bb9-8d8b-fbdb5716141e",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 8,
+      "derslik": "9",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "d0e30dd0-43d6-4e65-a841-b5630111bdc1",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 8,
+      "derslik": "10",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "94cb43cc-8285-4166-aea6-27d4ecebc968",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 8,
+      "derslik": "11",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "c22e95c5-2b4f-4534-b736-cb169f90183b",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 8,
+      "derslik": "12",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "3ee28104-a8e1-40b2-b335-6db4fb4b1e25",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 8,
+      "derslik": "13",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "5644ccfa-9268-491c-abfb-74effc54d533",
+      "gun": "Perşembe",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 8,
+      "derslik": "14",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "526ce392-06c6-4df3-9622-15f367e40fca",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 1,
+      "derslik": "11",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "f92ae9c4-5273-4cff-b575-91a27712988c",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 1,
+      "derslik": "12",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "0cbc5196-9e7c-4f74-b31a-ecf6cf666495",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 1,
+      "derslik": "13",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "2ae9a230-995b-4ec6-9773-35d415db7fcb",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 1,
+      "derslik": "14",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "af0c6586-eb3f-40be-9930-a472a7b063e0",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 1,
+      "derslik": "7",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "3c6e3ab8-c9a7-48c7-a3e2-98b52f064463",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 1,
+      "derslik": "8",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "2d460d1a-8ce3-4fdf-8296-7612947a98ce",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 2,
+      "derslik": "12",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "619233a7-7b81-4f59-afb5-3e5f205de7dc",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 2,
+      "derslik": "13",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "55a1ca23-2b74-45f4-bdcc-7cd6d8fcad2d",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 2,
+      "derslik": "14",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "e1d835f0-4337-4ee4-bcf0-b51edd7c45a7",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 2,
+      "derslik": "7",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "6de9d2d0-1e5e-44be-b585-cdf2b7ee3b72",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 2,
+      "derslik": "8",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "436eaa88-f4f5-4d6e-8c8c-ba281c13109a",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 2,
+      "derslik": "9",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "f706868e-94e1-4546-9f95-0a68f8612da0",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 3,
+      "derslik": "13",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "359a12ca-2336-419b-b016-0d5d70eb9fd2",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 3,
+      "derslik": "14",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "9990a63e-7ace-408a-a008-7d2207e01586",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 3,
+      "derslik": "7",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "49266c60-da0d-4d61-a6e7-df92661db95e",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 3,
+      "derslik": "8",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "c5e08b40-74ec-46f4-b586-125ae4d3757d",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 3,
+      "derslik": "9",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "a087b2dd-48c0-40a1-940e-7891d8dd9499",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 3,
+      "derslik": "10",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "7f6799fb-4745-42af-95fc-30782e055310",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 4,
+      "derslik": "14",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "9b7c812a-ecdf-4ee4-b853-67b6e6cbd0e9",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 4,
+      "derslik": "7",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "00cd2a23-b8c7-4936-9de5-f2aae01dd35c",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 4,
+      "derslik": "8",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "b54895a1-33e2-4f17-ba4e-b6e352a857c7",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 4,
+      "derslik": "9",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "c32391b9-8510-43cd-aae7-7437478d56ea",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 4,
+      "derslik": "10",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "e06231c0-bb78-4fc5-a6a1-e93d2f9412d0",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 4,
+      "derslik": "11",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "f33afce2-5b1e-480e-a248-e6f5d25a50f0",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 5,
+      "derslik": "7",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "da551e89-0174-49f7-8095-6e98b7cb5958",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 5,
+      "derslik": "8",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "19e2a984-5b26-4f6c-bdf9-69137070afe7",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 5,
+      "derslik": "9",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "a564cb4f-696b-44b8-a019-fbe2223266a7",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 5,
+      "derslik": "10",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "1aa4a45b-8113-41f8-a497-9da9d72b6889",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 5,
+      "derslik": "11",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "e2cd0728-3984-4142-b419-56c2d5392156",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 5,
+      "derslik": "12",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "c480b55b-c21b-4321-ac2d-d354a5878298",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 6,
+      "derslik": "8",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "41b75c4e-321e-401a-8205-01bb0af7ecb0",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 6,
+      "derslik": "9",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "0da3f6e1-9605-4d61-8ffc-630b1ac5b742",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 6,
+      "derslik": "10",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "bc4708a7-b6b7-4225-a0f8-db07ef4f19b4",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 6,
+      "derslik": "11",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "b594dfe1-a1cd-4e91-8696-40909b281e3c",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 6,
+      "derslik": "12",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "c813107c-7519-479a-ae54-d1753a49ceac",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 6,
+      "derslik": "13",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "81667985-83db-4614-9ac7-b4be38979ab6",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 7,
+      "derslik": "9",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "b5836303-66d2-4c4c-a643-25fd3724929f",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 7,
+      "derslik": "10",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "182f02e0-f56b-4425-a694-5fa57679d628",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 7,
+      "derslik": "11",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "d7350cda-71fa-48ef-b4d7-ab676750bed9",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 7,
+      "derslik": "12",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "ef035ff4-975f-43f7-9ec0-afbd7eaac307",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 7,
+      "derslik": "13",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "3fe26ee4-1ae0-4809-ab38-d53c8a5d315a",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 7,
+      "derslik": "14",
+      "ogretmen": "Can Özkan"
+    },
+    {
+      "id": "4779249e-779d-436f-81b4-6ead493d09be",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/A",
+      "ders": 8,
+      "derslik": "10",
+      "ogretmen": "Ayşe Yılmaz"
+    },
+    {
+      "id": "64ed9f72-adde-4dbf-bd07-dfa0837edde4",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "9/B",
+      "ders": 8,
+      "derslik": "11",
+      "ogretmen": "Mehmet Demir"
+    },
+    {
+      "id": "94c4f85e-e84d-4a6d-a8f1-84e4829ea28d",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/A",
+      "ders": 8,
+      "derslik": "12",
+      "ogretmen": "Zeynep Kaya"
+    },
+    {
+      "id": "8d07bc42-1e33-47da-b348-70feccff12fd",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "10/B",
+      "ders": 8,
+      "derslik": "13",
+      "ogretmen": "Emre Çelik"
+    },
+    {
+      "id": "753ce829-b315-44fa-aad8-828b5644d978",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "11/A",
+      "ders": 8,
+      "derslik": "14",
+      "ogretmen": "Elif Aydın"
+    },
+    {
+      "id": "0074f2a5-a3e8-4f83-8417-f86f3492f4e6",
+      "gun": "Cuma",
+      "tarih": "",
+      "sinif": "12/A",
+      "ders": 8,
+      "derslik": "7",
+      "ogretmen": "Can Özkan"
+    }
+  ],
+  "duty": [
+    {
+      "id": "6e7ceb28-2204-441b-9949-a413dcabf4c9",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "ad": "Ayşe Yılmaz",
+      "yer": "Zemin kat"
+    },
+    {
+      "id": "ab1f43ff-ef31-4faa-9a3f-d12b230f7872",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "ad": "Mehmet Demir",
+      "yer": "1. kat"
+    },
+    {
+      "id": "afdb15f2-31c4-420a-8a52-c3690c049958",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "ad": "Zeynep Kaya",
+      "yer": "2. kat"
+    },
+    {
+      "id": "e99ea071-e161-4058-8c9f-59ddce5de2c7",
+      "gun": "Pazartesi",
+      "tarih": "",
+      "ad": "Emre Çelik",
+      "yer": "Bahçe"
+    },
+    {
+      "id": "c1fa9ed1-42b2-4fa0-ac4f-c65ed0101564",
+      "gun": "Salı",
+      "tarih": "",
+      "ad": "Mehmet Demir",
+      "yer": "Zemin kat"
+    },
+    {
+      "id": "cf07e9d6-bc88-49f4-ac15-969dfc75c13a",
+      "gun": "Salı",
+      "tarih": "",
+      "ad": "Zeynep Kaya",
+      "yer": "1. kat"
+    },
+    {
+      "id": "0051c11c-4bdf-41cc-bb88-41b4dd5a5ba8",
+      "gun": "Salı",
+      "tarih": "",
+      "ad": "Emre Çelik",
+      "yer": "2. kat"
+    },
+    {
+      "id": "42740441-512a-46d7-8d2f-74365d6ce624",
+      "gun": "Salı",
+      "tarih": "",
+      "ad": "Elif Aydın",
+      "yer": "Bahçe"
+    },
+    {
+      "id": "dd73e548-898e-4f8e-97fa-df34062d4bfb",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "ad": "Zeynep Kaya",
+      "yer": "Zemin kat"
+    },
+    {
+      "id": "7ba9f963-9efd-4e91-b0ba-a369cfe30d36",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "ad": "Emre Çelik",
+      "yer": "1. kat"
+    },
+    {
+      "id": "3d6b8050-419c-49fd-be43-af5ec437a670",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "ad": "Elif Aydın",
+      "yer": "2. kat"
+    },
+    {
+      "id": "964c2983-82c5-453a-8156-680239ae3b85",
+      "gun": "Çarşamba",
+      "tarih": "",
+      "ad": "Can Özkan",
+      "yer": "Bahçe"
+    },
+    {
+      "id": "31c894b5-2cca-413f-a5f8-c79553590276",
+      "gun": "Perşembe",
+      "tarih": "",
+      "ad": "Emre Çelik",
+      "yer": "Zemin kat"
+    },
+    {
+      "id": "803570ff-6bbb-4add-a58a-f45c18870db5",
+      "gun": "Perşembe",
+      "tarih": "",
+      "ad": "Elif Aydın",
+      "yer": "1. kat"
+    },
+    {
+      "id": "8e24d397-f845-44bb-8820-7eece7678bf7",
+      "gun": "Perşembe",
+      "tarih": "",
+      "ad": "Can Özkan",
+      "yer": "2. kat"
+    },
+    {
+      "id": "74d8c527-9096-4884-b623-4d031737b221",
+      "gun": "Perşembe",
+      "tarih": "",
+      "ad": "Ayşe Yılmaz",
+      "yer": "Bahçe"
+    },
+    {
+      "id": "3fe696cc-a020-4a40-bd78-bd8bead95889",
+      "gun": "Cuma",
+      "tarih": "",
+      "ad": "Elif Aydın",
+      "yer": "Zemin kat"
+    },
+    {
+      "id": "a9e74db8-7aa7-4775-9775-7dbb66c7a24b",
+      "gun": "Cuma",
+      "tarih": "",
+      "ad": "Can Özkan",
+      "yer": "1. kat"
+    },
+    {
+      "id": "e018061d-ca80-4aab-923e-0ba933e73d51",
+      "gun": "Cuma",
+      "tarih": "",
+      "ad": "Ayşe Yılmaz",
+      "yer": "2. kat"
+    },
+    {
+      "id": "b00f45ff-45ef-4cdf-8f13-c2cad0f8b209",
+      "gun": "Cuma",
+      "tarih": "",
+      "ad": "Mehmet Demir",
+      "yer": "Bahçe"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "25fb20af-5d0d-49a0-96d0-2df1b632f02f",
+      "title": "Gelecek, merak edenlerle başlar.",
+      "text": "Bilim ve teknoloji kulübümüzün yeni dönem atölyelerine tüm öğrencilerimiz davetlidir.",
+      "tag": "BİLİM & TEKNOLOJİ",
+      "date": "",
+      "end": "",
+      "featured": true
+    },
+    {
+      "id": "ab04d450-7a67-45d2-b0a7-267e24558b4f",
+      "title": "Kütüphanede buluşalım",
+      "text": "Kitap paylaşım köşemize sen de bir kitap bırak.",
+      "tag": "OKUL YAŞAMI",
+      "date": "",
+      "end": "",
+      "featured": false
+    }
+  ],
+  "media": [],
+  "publishedAt": null,
+  "pages": [
+    {
+      "id": "main",
+      "title": "Günlük pano"
+    },
+    {
+      "id": "details",
+      "title": "Derslikler ve nöbet"
+    }
+  ]
+}
