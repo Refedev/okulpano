@@ -48,7 +48,7 @@ test('a short classroom card keeps rows within its available height and still sh
 });
 
 test('quarter boundaries switch five-row groups and the next visit resumes remaining rows',()=>{
- const state=initialState(),widget={...state.widgets[0],period:1};
+ const state=initialState(),widget={...state.widgets[0],period:1,limit:5};
  state.classrooms=Array.from({length:23},(_,i)=>({sinif:`9/${i+1}`,derslik:String(i+1),ders:1,tarih:dateKey()}));
  const cases=[[0,0,1,5],[9999,0,1,5],[10000,0,6,5],[20000,0,11,5],[30000,0,16,5],[40000,1,1,5],[80000,0,21,3]];
  for(const [time,page,first,count] of cases){
@@ -187,8 +187,8 @@ test('harmonizeThemeWidgets re-maps stock/previous theme cards without touching 
 });
 
 test('widget catalog removes generic duplicates while preserving legacy resolution and valid makeWidget defaults',()=>{
- assert.equal(widgetTypes.length,24);
- for(const retired of ['next_classrooms','birthday','events','rules','book','welcome','achievements','clubs','project','reminder','values']){
+ assert.equal(widgetTypes.length,23);
+ for(const retired of ['next_classrooms','birthday','menu','events','rules','book','welcome','achievements','clubs','project','reminder','values']){
   assert.ok(!widgetTypes.some(t=>t.id===retired),`${retired} should not be in catalog`);
   assert.ok(findWidgetType(retired),`${retired} should still resolve for backwards compatibility`);
  }
@@ -284,8 +284,8 @@ test('list widgets support custom-interval page switching and overflowing smooth
  const r4=widgetContent(pageW,s,{width:400,height:600},rotationFrame(4000,1));
  const r8=widgetContent(pageW,s,{width:400,height:600},rotationFrame(8000,1));
  assert.ok(r0.includes('9/1'));
- assert.ok(r4.includes('9/6')&&!r4.includes('9/1<'));
- assert.ok(r8.includes('9/11'));
+ assert.ok(r4.includes('9/7')&&!r4.includes('9/1<'));
+ assert.ok(r8.includes('9/13'));
 
  // Smooth scroll wraps overflowing lists across renderers and scales --vscroll-dur
  const smoothClassHtml=widgetContent({...makeWidget('classrooms'),period:1,scroll:'smooth',interval:10},s,{width:400,height:400});
@@ -373,4 +373,78 @@ test('structured item row editor helpers round-trip cleanly across all 6 structu
  const renderedList=widgetContent({...makeWidget('list'),items:serializeStructuredItems('list',listRows)},s);
  assert.ok(renderedList.includes('list-check done'));
  assert.ok(renderedList.includes('list-detail'));
+});
+
+test('real school duty matrix and classroom grid parse cleanly and render on TV widgets',()=>{
+ const dutyCsv=[
+  'KADRİ ŞAMAN MTSO MTAL NÖBET LİSTESİ,,,,,,,,,,,',
+  'TARİH,GÜN , BAHÇE(DOĞU),ÖN BAHÇE,BAHÇE(BATI),,BODRUM KAT,ZEMİN KAT (DOĞU),ZEMİN KAT (BATI),1.KAT,2.KAT,NÖBETÇİ İDARECİ',
+  '2026-11-30,PAZARTESİ,E.NURCAN ,S.KALKAN , C.B.KESKİN ,E.TURAN ,Y.DUYAROĞLU, F.ÜNSAL ,D.KURT M.BOLACALI,Y. CENGİZ , U.DELİKURT ,T.ALAKOÇ',
+  '2027-01-01,CUMA,1 OCAK YILBAŞI TATİLİ,,,,,,,,,'
+ ].join('\n');
+ const dRes=validateRows(parseCSV(dutyCsv),'duty');
+ assert.equal(dRes.format,'duty_matrix');
+ assert.equal(dRes.errors.length,0);
+ assert.equal(dRes.rows.length,12);
+ assert.ok(dRes.rows.some(r=>r.ad==='E.TURAN'&&r.yer==='BAHÇE(BATI)'));
+ assert.ok(dRes.rows.some(r=>r.ad==='D.KURT'&&r.yer==='ZEMİN KAT (BATI)'));
+ assert.ok(dRes.rows.some(r=>r.ad==='M.BOLACALI'&&r.yer==='ZEMİN KAT (BATI)'));
+ assert.ok(dRes.rows.some(r=>r.tarih==='2027-01-01'&&r.yer==='Resmi Tatil'));
+
+ const gridCsv=[
+  'ALAN,SINIF,PAZARTESİ,,,,,,,,,,SALI,,,,,,,,,,',
+  ',,1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10',
+  'BİLİŞİM,11-B,D17,,Atölye,,,,,,,,D-17,,,,,,,,,,',
+  ',12-B,İŞLETMELERDE MESLEKİ EĞİTİM,,,,,,,,,,,,,,,,,,,,',
+  'BİYOMEDİKAL,AT9-A,Atölye-D17,,,,,D17,,,,,D-4,,,,,,,,,,',
+  'ELEKTRİK,12-E,D-1,,,,,,,,,,İŞLETMELERDE MESLEKİ EĞİTİM,,,,,,,,,,',
+  ',,"D17 : 3,4,5",,,,,,,,,,,,,,,,,,,,'
+ ].join('\n');
+ const cRes=validateRows(parseCSV(gridCsv),'classrooms');
+ assert.equal(cRes.format,'classroom_grid');
+ assert.equal(cRes.errors.length,0);
+ assert.equal(cRes.rows.length,80);
+
+ const s=initialState();
+ const today=dateKey();
+ s.duty=[
+  {id:'d1',gun:'',tarih:today,ad:'C.B.KESKİN',yer:'BAHÇE(BATI)'},
+  {id:'d2',gun:'',tarih:today,ad:'T.ALAKOÇ',yer:'NÖBETÇİ İDARECİ'}
+ ];
+ const dutyHtml=widgetContent(makeWidget('duty'),s,{width:400,height:400});
+ assert.ok(dutyHtml.includes('>CK<'));
+ assert.ok(dutyHtml.includes('duty-manager'));
+
+ s.classrooms=cRes.rows.filter(r=>r.gun==='Pazartesi').map(r=>({...r,gun:'',tarih:today}));
+ const schedHtml=widgetContent({...makeWidget('classrooms'),period:3},s,{width:700,height:600});
+ assert.ok(schedHtml.includes('room-long'));
+ assert.ok(schedHtml.includes('İŞLETMELERDE MESLEKİ EĞİTİM'));
+
+ const freeHtml=widgetContent({...makeWidget('free_rooms'),period:3},s,{width:500,height:400});
+ assert.ok(freeHtml.includes('D-17'));
+ assert.ok(!freeHtml.includes('Atölye'));
+ assert.ok(!freeHtml.includes('İŞLETMELERDE'));
+});
+
+test('admin preview and live display share classroom pagination without 5-row cap and wrap 10-char rooms',()=>{
+ const s=initialState(),today=dateKey();
+ s.classrooms=Array.from({length:22},(_,i)=>({
+  id:`r${i}`,gun:'',tarih:today,sinif:`10-${i+1}`,ders:1,
+  derslik:i===0?'Atölye-D17':i===1?'Atölye':'D-10',
+  ogretmen:'BİLİŞİM'
+ }));
+ const w={...makeWidget('classrooms'),period:1,limit:11};
+ const metrics={width:700,height:720};
+ const previewPage1=widgetContent(w,s,metrics);
+ const displayPage1=widgetContent(w,s,metrics,rotationFrame(0,2));
+ const displayPage2=widgetContent(w,s,metrics,rotationFrame(10000,2));
+ assert.ok(previewPage1.includes('1 / 2'));
+ assert.ok(displayPage1.includes('1 / 2'));
+ assert.ok(displayPage2.includes('2 / 2'));
+ assert.equal((previewPage1.match(/data-classroom=/g)||[]).length,11);
+ assert.equal((displayPage1.match(/data-classroom=/g)||[]).length,11);
+ assert.equal((displayPage2.match(/data-classroom=/g)||[]).length,11);
+ assert.ok(displayPage1.includes('class="room-number room-long" title="Atölye-D17">Atölye-D17</span>'));
+ assert.ok(displayPage1.includes('class="room-number">Atölye</span>'));
+ assert.ok(displayPage1.includes('class="room-number">D-10</span>'));
 });

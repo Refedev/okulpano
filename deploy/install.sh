@@ -46,7 +46,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths="$pano_root/data"
+ReadWritePaths="$pano_root"
 UMask=0077
 
 [Install]

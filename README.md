@@ -49,7 +49,7 @@ Taslaklar otomatik kaydedilir; TV ancak yayınlama işleminden sonra değişir. 
 
 ## CSV / Excel yükleme
 
-`.xlsx` veya `.csv`, en fazla 8 MB ve 10.000 veri satırı. Excel’in ilk sayfasının ilk satırı başlık olmalıdır. Birleştirilmiş üst başlıklar ve görsel ders programı tabloları desteklenmez; verileri aşağıdaki satır temelli biçime dönüştürün. Eski `.xls` dosyalarını önce `.xlsx` veya CSV olarak kaydedin. Excel formüllerinin son kaydedilmiş hesaplanmış değerleri okunur; sunucu formül hesaplamaz. Excel’in standart 1900 tarih sistemi desteklenir.
+`.xlsx` veya `.csv`, en fazla 8 MB ve 10.000 veri satırı. Excel’in ilk sayfasında veriler bulunmalıdır. Standart satır temelli şablonun yanında okulunuzun **tarihli nöbet matrisi** (`TARİH, GÜN, görev yerleri…`, bir hücrede birden çok öğretmen ve haftalık tekrarlı başlıklar dahil) ile **10 ders saatlik haftalık derslik çizelgesi** (`ALAN, SINIF, PAZARTESİ…CUMA / 1…10`) dosyaları da otomatik tanınır; alt kısımdaki özet/not satırları yok sayılır ve atölye/işletme gibi ortak alanlar birden fazla sınıfa yazılabilir. Eski `.xls` dosyalarını önce `.xlsx` veya CSV olarak kaydedin. Excel formüllerinin son kaydedilmiş hesaplanmış değerleri okunur; sunucu formül hesaplamaz. Excel’in standart 1900 tarih sistemi desteklenir.
 
 `examples/` içinde iki CSV ve iki gerçek XLSX örneği vardır. Tablo araçlarındaki indirme simgesi (**Şablonu indir**) de CSV indirir.
 
@@ -76,16 +76,16 @@ Taslaklar otomatik kaydedilir; TV ancak yayınlama işleminden sonra değişir. 
 
 Yüklenen dosya önce kontrol edilir ve önizleme gösterilir. Tek bir hatalı satır bile varsa dosya kısmen aktarılmaz. Aynı sınıfın aynı dersteki mükerrer kaydı ve aynı dersliğin aynı gün/derste iki sınıfa atanması engellenir. Tarihe özel değişikliklerin haftalık planla çakışması da kontrol edilir. Aktarımda **ekle** veya **tüm tabloyu değiştir** seçilebilir. Henüz yayınlamadıysanız TV’de eski bilgiler görünür.
 
-## 24 widget türü
+## 23 widget türü
 
 | Grup | Widget’lar |
 | --- | --- |
-| Okul | Derslik planı, boş derslikler, nöbetçi öğretmenler, duyurular, günün özeti, sınav & etkinlik takvimi, yemek menüsü (kalori toplamlı), iletişim bilgileri, önemli duyuru |
+| Okul | Derslik planı, boş derslikler, nöbetçi öğretmenler, duyurular, günün özeti, sınav & etkinlik takvimi, iletişim bilgileri, önemli duyuru |
 | Zaman | Zil çizelgesi, ders durumu (kalan dakika ve ilerleme), dijital saat, aylık takvim, geri sayım |
 | İçerik | Madde listesi (onay kutusu destekli), puan & hedef listesi, günün kavramı, günün sözü (çoklu döngü), serbest metin, sayısal gösterge (hedef çubuklu), hava durumu |
 | Medya | Fotoğraf, slayt, sessiz döngü video |
 
-Liste türleri her satır bir öğe olacak şekilde düzenlenir. Uzun derslik, nöbet ve içerik listeleri otomatik sayfalanır. Derslik widget’ı yeterli genişlik ve yüksekliğe sahipse otomatik iki sütuna geçer; daraltıldığında tek sütuna döner. Kapasite widget’ın gerçek alanından hesaplanır. Sağ paneldeki “Sayfa başına üst sınır” bu kapasiteyi sınırlar; yeni derslik widget’larında varsayılan üst sınır 12’dir. Eski kayıtlı yerleşimlerde önceden seçilen sınır korunur. Derslik numaraları ok işareti olmadan gösterilir. Etkinlik/sınav/menü/başarı gibi widget’lar bu sürümde yönetici tarafından girilen metin listeleridir; dış sistem bağlantısı içermez. Hava durumu açıkça **elle girilir**; internet/API bağlantısı yoktur. QR, e-Okul, MEBBİS veya otomatik hava durumu entegrasyonu bu sürüme dahil değildir.
+Liste türleri her satır bir öğe olacak şekilde düzenlenir. Uzun derslik, nöbet ve içerik listeleri otomatik sayfalanır. Derslik widget’ı yeterli genişlik ve yüksekliğe sahipse otomatik iki sütuna geçer; daraltıldığında tek sütuna döner. Kapasite widget’ın gerçek alanından hesaplanır. Sağ paneldeki “Sayfa başına üst sınır” bu kapasiteyi sınırlar; yeni derslik widget’larında varsayılan üst sınır 12’dir. Eski kayıtlı yerleşimlerde önceden seçilen sınır korunur. Derslik numaraları ok işareti olmadan gösterilir. Etkinlik/sınav/başarı gibi widget’lar bu sürümde yönetici tarafından girilen metin listeleridir; dış sistem bağlantısı içermez. Hava durumu açıkça **elle girilir**; internet/API bağlantısı yoktur. QR, e-Okul, MEBBİS veya otomatik hava durumu entegrasyonu bu sürüme dahil değildir.
 
 Widget’lar farklı boyutlarda görünümünü uyarlar; çok uzun metinler için daha büyük alan ayırın. TV ekranı 16:9, 4:3 ve dikey 9:16 oranlarını destekler; seçilen oran ekrana sığdırılır, gerekirse kenarlarda siyah alan kalır. Pano döndürme, birden çok sayfa/TV yönetimi ve zamanlanmış yerleşim değişimi bu sürümde yoktur.
 
@@ -134,6 +134,15 @@ Alt+F4 ile kiosk ekranından çıkabilirsiniz. Eski X11/Wayfire kurulumlarının
 
 Resmî başvuru: [Raspberry Pi kiosk rehberi](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/) ve [yapılandırma belgeleri](https://www.raspberrypi.com/documentation/computers/configuration.html).
 
+## Yazılım güncellemesi
+
+Sunucu her açılışta (arka planda) ve **Ayarlar → Yazılım güncellemesi** bölümündeki **Güncellemeleri denetle** düğmesine basıldığında herkese açık GitHub deposundan (`Refedev/okulpano`, `main` dalı) yeni sürüm olup olmadığını kontrol eder. İnternet yoksa normal şekilde çevrimdışı çalışmaya devam eder.
+
+- **Kullanıcı onayı zorunludur:** Güncelleme hiçbir zaman otomatik olarak yüklenmez; yalnızca yönetici panelinden onay verilip **Evet, güncelle ve yeniden başlat** düğmesine basıldığında uygulanır.
+- Güncelleme sırasında `data/` klasöründeki veritabanı, derslik/nöbet kayıtları, medya dosyaları ve yönetici şifresi korunur.
+- İşlem bitince sunucu kendini otomatik yeniden başlatır ve açık `/display` TV ekranları yeni sürümü otomatik yükler.
+- Eski `install.sh` sürümüyle kurulu Raspberry Pi cihazlarında güncelleme yazma izni için klasörde bir kez `bash deploy/install.sh` komutunu yeniden çalıştırın.
+
 ## Ağ düzeni
 
 Önerilen kurulum: Pi ve yönetici bilgisayarı aynı yönlendirici/switch üzerinde; HDMI yalnızca görüntüyü TV’ye taşır. DHCP rezervasyonu ile Pi’ye sabit yerel IP ayırmak yönetimi kolaylaştırır. Yerel sistemin çalışması için internet gerekmez. İlk işletim sistemi ve tarayıcı kurulumu/güncellemeleri internet gerektirebilir.
@@ -146,6 +155,7 @@ Sunucu güvenilen okul yerel ağı içindir. Yönetici şifreleri scrypt özeti 
 
 ```text
 server.py           HTTP, oturum, dosya ve yayın uçları
+updater.py          GitHub güncelleme denetimi ve güvenli uygulama
 storage.py          SQLite ve sürüm kontrollü kayıt
 importers.py        CSV/XLSX ve çizelge doğrulama
 dist/defaults.js    Widget türleri ve başlangıç verileri

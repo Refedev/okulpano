@@ -7,9 +7,12 @@ import getpass
 import ipaddress
 import json
 import mimetypes
+import os
 import re
 import secrets
 import socket
+import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -22,6 +25,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from importers import import_table, validate_records
 from storage import Conflict, Store
+from updater import UpdateBusy, Updater
 
 ROOT = Path(__file__).resolve().parent
 TYPES = {'classrooms', 'next_classrooms', 'free_rooms', 'duty', 'announcements', 'school_summary', 'lesson', 'bells', 'clock', 'date', 'countdown', 'quote', 'text', 'list', 'scoreboard', 'word', 'image', 'slideshow', 'video', 'events', 'exams', 'menu', 'birthday', 'achievements', 'clubs', 'book', 'project', 'reminder', 'counter', 'weather', 'welcome', 'values', 'rules', 'contact', 'emergency'}
@@ -309,12 +313,27 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, address, store):
+    def __init__(self, address, store, updater=None):
         super().__init__(address, Handler)
         self.store = store
         self.limits = defaultdict(deque)
         self.lock = threading.Lock()
         self.slots = threading.BoundedSemaphore(16)
+        self.boot_id = secrets.token_hex(8)
+        self.restart_requested = False
+        self.updater = updater or Updater(ROOT, store)
+
+    def request_restart(self, delay=0.4):
+        with self.lock:
+            if self.restart_requested:
+                return
+            self.restart_requested = True
+
+        def _stop():
+            time.sleep(delay)
+            self.shutdown()
+
+        threading.Thread(target=_stop, daemon=True).start()
 
     def process_request(self, request, client_address):
         if not self.slots.acquire(blocking=False):
@@ -441,6 +460,7 @@ class Handler(BaseHTTPRequestHandler):
                     'accent': accent,
                     'addresses': local_ipv4_addresses() if not configured else [],
                     'port': self.server.server_port,
+                    'bootId': self.server.boot_id,
                 })
             elif path == '/api/board':
                 configured = self.server.store.configured()
@@ -450,10 +470,14 @@ class Handler(BaseHTTPRequestHandler):
                     'configured': configured,
                     'addresses': local_ipv4_addresses() if not configured else [],
                     'port': self.server.server_port,
+                    'bootId': self.server.boot_id,
                 })
             elif path == '/api/admin/state':
                 if self.authenticate():
                     self.json(self.server.store.state())
+            elif path == '/api/update/status':
+                if self.authenticate():
+                    self.json({**self.server.updater.status(), 'bootId': self.server.boot_id})
             elif path.startswith('/api/'):
                 self.json({'error': 'API adresi bulunamadı.'}, 404)
             else:
@@ -556,12 +580,27 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self.server.store.set_password(body.get('password'))
                 self.session_response()
+            elif path == '/api/update/check':
+                self.read_json()
+                self.json({**self.server.updater.check(), 'bootId': self.server.boot_id})
+            elif path == '/api/update/config':
+                body = self.read_json()
+                self.json({**self.server.updater.set_config(body.get('repo', ''), body.get('branch', '')), 'bootId': self.server.boot_id})
+            elif path == '/api/update/apply':
+                body = self.read_json()
+                if body.get('confirm') is not True:
+                    raise ValueError('Güncelleme için kullanıcı onayı gereklidir.')
+                result = self.server.updater.apply(
+                    target_sha=str(body.get('target', '') or '').strip(),
+                    on_before_restart=self.server.request_restart,
+                )
+                self.json({**result, 'bootId': self.server.boot_id})
             else:
                 self.close_connection = True
                 self.json({'error': 'API adresi bulunamadı.'}, 404)
-        except Conflict as exc:
+        except (Conflict, UpdateBusy) as exc:
             self.json({'error': str(exc)}, 409)
-        except (ValueError, KeyError, TypeError, OverflowError) as exc:
+        except (ValueError, KeyError, TypeError, OverflowError, RuntimeError) as exc:
             self.json({'error': str(exc)}, 400)
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             return
@@ -640,6 +679,7 @@ def main():
     parser.add_argument('--set-password', action='store_true', help='Yönetici şifresini terminalden oluştur / sıfırla')
     parser.add_argument('--reset-setup', action='store_true', help='İlk kurulum sihirbazını yeniden açmak için yönetici şifresini sıfırla')
     parser.add_argument('--reset-data', action='store_true', help='--reset-setup ile birlikte pano verilerini de varsayılana döndürür')
+    parser.add_argument('--no-update-check', action='store_true', help='Açılışta otomatik güncelleme denetimini kapatır')
     args = parser.parse_args()
     if args.reset_data and not args.reset_setup:
         raise SystemExit('--reset-data yalnızca --reset-setup ile birlikte kullanılabilir.')
@@ -669,12 +709,29 @@ def main():
             print(f'Ağdan erişim açık. http://PI_IP_ADRESI:{args.port}/admin veya /display', flush=True)
     if not store.configured():
         print('İlk kurulum sihirbazı için tarayıcıdan /admin adresini açın.', flush=True)
+    if not args.no_update_check:
+        def _startup_update_check():
+            time.sleep(2)
+            try:
+                server.updater.check(background=True)
+            except Exception:
+                pass
+        threading.Thread(target=_startup_update_check, daemon=True).start()
     try:
         server.serve_forever(poll_interval=0.5)
     except KeyboardInterrupt:
         print('\nOkulPano durduruluyor.', flush=True)
     finally:
         server.server_close()
+    if server.restart_requested:
+        print('OkulPano güncelleme sonrası yeniden başlatılıyor…', flush=True)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        cmd = [sys.executable, str(ROOT / 'server.py'), *sys.argv[1:]]
+        if os.name == 'nt':
+            subprocess.Popen(cmd, cwd=str(ROOT), close_fds=True)
+        else:
+            os.execv(sys.executable, cmd)
 
 
 if __name__ == '__main__':

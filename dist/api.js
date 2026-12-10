@@ -50,4 +50,20 @@ export class API {
   if(this.demo){if(file.size>3*1024*1024)throw new Error('Demo için en fazla 3 MB dosya seçin. Pi sürümünde sınır 25 MB.');const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});return {id:uid(),name:file.name,type:file.type,url};}
   const res=await fetch('/api/media',{method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type||'application/octet-stream','X-CSRF-Token':this.csrf,'X-File-Name':encodeURIComponent(file.name)},body:file});const d=await this.readJson(res,'Yükleme başarısız.');if(!res.ok)throw new Error(d.error||'Yükleme başarısız.');return d;
  }
+ async updateStatus(){
+  if(this.demo)return {demo:true,state:'idle',version:'1.0.0',repo:'Refedev/okulpano',branch:'main',updateAvailable:false,writable:false,mode:'zip',commits:[]};
+  return this.request('update/status',undefined,'GET');
+ }
+ async updateCheck(){
+  if(this.demo)throw new Error('Demo modunda güncelleme denetimi kapalıdır.');
+  return this.request('update/check',{});
+ }
+ async updateConfig(repo,branch){
+  if(this.demo)throw new Error('Demo modunda güncelleme kaynağı değiştirilemez.');
+  return this.request('update/config',{repo,branch});
+ }
+ async updateApply(target=''){
+  if(this.demo)throw new Error('Demo modunda güncelleme yüklenemez.');
+  return this.request('update/apply',{confirm:true,target});
+ }
 }

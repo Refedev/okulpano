@@ -353,7 +353,7 @@ function stepData(w){
   </div>
   <div class="setup-upload-grid">
    <section class="setup-upload-card">
-    <div class="setup-upload-head">${icon('table',20)}<div><b>Derslik planı (.xlsx / .csv)</b><small>Sınıf–derslik eşleşmeleri</small></div></div>
+    <div class="setup-upload-head">${icon('table',20)}<div><b>Derslik planı (.xlsx / .csv)</b><small>Haftalık okul matrisi veya satır şablonu</small></div></div>
     <div class="setup-upload-actions">
      <label class="btn btn-white small">${icon('upload',15)} Dosya seç<input type="file" accept=".xlsx,.csv" data-wizard-import="classrooms" hidden></label>
      <button type="button" class="btn btn-white small" data-action="wizard-template" data-kind="classrooms">${icon('download',15)} Şablon</button>
@@ -361,7 +361,7 @@ function stepData(w){
     ${uploadStatusHTML(w.classrooms,'classrooms')}
    </section>
    <section class="setup-upload-card">
-    <div class="setup-upload-head">${icon('users',20)}<div><b>Nöbet çizelgesi (.xlsx / .csv)</b><small>Günlük nöbetçi öğretmenler</small></div></div>
+    <div class="setup-upload-head">${icon('users',20)}<div><b>Nöbet çizelgesi (.xlsx / .csv)</b><small>Aylık nöbet matrisi veya satır şablonu</small></div></div>
     <div class="setup-upload-actions">
      <label class="btn btn-white small">${icon('upload',15)} Dosya seç<input type="file" accept=".xlsx,.csv" data-wizard-import="duty" hidden></label>
      <button type="button" class="btn btn-white small" data-action="wizard-template" data-kind="duty">${icon('download',15)} Şablon</button>

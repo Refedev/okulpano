@@ -416,3 +416,54 @@
 .shell .catalog-card,.modal .catalog-card{min-height:160px}
 .speed-presets{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .speed-presets .preset-pill{flex:1;text-align:center;padding:7px 8px}
+
+/* GitHub software updater UI */
+.nav-dot{width:9px;height:9px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px #0f2b2266;margin-left:auto;flex-shrink:0}
+.nav-dot+.nav-count{margin-left:6px}
+.update-banner{margin:0 28px 18px;padding:12px 16px;border-radius:11px;background:var(--accent-tint,#eef5ef);border:1px solid var(--accent-ring-soft,#9fc4ac);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.update-banner-text{display:flex;align-items:center;gap:10px;min-width:0;font-size:13.5px;color:var(--accent-ink,#203b31)}
+.update-banner-text svg{color:var(--accent-btn,#247b64);flex-shrink:0}
+.update-banner-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.settings-stack{display:flex;flex-direction:column;gap:22px}
+.update-panel{padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.update-head .section-title{margin-bottom:0;align-items:flex-start}
+.update-badge{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap;flex-shrink:0}
+.update-badge.is-ok{background:var(--accent-tint,#eef5ef);color:var(--accent-btn,#247b64);border:1px solid var(--accent-border,#d6e2d6)}
+.update-badge.is-available{background:#fef3c7;color:#92400e;border:1px solid #f59e0b66}
+.update-badge.is-checking{background:var(--accent-soft-2,#e1ece5);color:var(--accent-ink,#203b31);border:1px solid var(--accent-border,#d6e2d6)}
+.update-badge.is-offline{background:#f1f4f2;color:#52635a;border:1px solid #d8e0dc}
+.update-badge.is-error{background:#fdecea;color:#a33824;border:1px solid #f2c4bc}
+.update-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px 16px;border-radius:10px;background:var(--accent-tint,#f5f8f5);border:1px solid var(--accent-border,#dce8dc)}
+.update-meta-grid span{display:block;font-size:11.5px;font-weight:600;color:var(--accent-muted,#5d7468);margin-bottom:3px}
+.update-meta-grid b{display:block;font-size:13.5px;color:var(--accent-ink,#203b31);overflow-wrap:anywhere}
+.update-release{padding:15px 17px;border-radius:10px;background:#fffbf0;border:1px solid #f3d58d;display:flex;flex-direction:column;gap:8px}
+.update-release-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.update-version-arrow{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--accent-ink,#203b31)}
+.update-release-head small{display:block;font-size:12px;color:#855414;margin-top:2px}
+.update-release-msg{font-size:14px;font-weight:600;color:var(--accent-ink,#203b31)}
+.update-release-date{font-size:12px;color:var(--accent-muted,#5d7468)}
+.update-commits{margin:4px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.update-commits li{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--accent-ink-2,#3d5c4c)}
+.update-commits code{font-family:"Cascadia Mono","Consolas",monospace;font-size:11.5px;padding:1px 6px;border-radius:5px;background:#ffffffcc;border:1px solid #e6d7ad;color:var(--accent-ink,#203b31);flex-shrink:0}
+.update-error-note{display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:9px;background:#fdf0ec;border:1px solid #f0c7ba;color:#99432d;font-size:13px}
+.update-error-note.is-offline{background:#f3f6f4;border-color:#d8e2dc;color:#4a5e54}
+.update-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.update-source{border-top:1px solid var(--accent-border,#e2ebe1);padding-top:14px}
+.update-source summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent-ink-2,#3d5c4c);user-select:none}
+.update-source form{margin-top:14px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.update-config-row{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;width:100%}
+.update-confirm-box{display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--accent-ink,#203b31)}
+.update-confirm-msg{padding:10px 12px;border-radius:8px;background:var(--accent-tint,#f3f8f3);border:1px solid var(--accent-border,#dce8dc);font-size:13.5px;font-weight:550}
+.update-progress{display:flex;align-items:center;gap:14px;padding:8px 4px}
+.update-progress svg{color:var(--accent-btn,#247b64);flex-shrink:0}
+.update-progress h3{font-size:16px;color:var(--accent-ink,#203b31);margin-bottom:4px}
+.update-progress p{font-size:13.5px;color:var(--accent-ink-2,#4c6858);line-height:1.45}
+@media(max-width:960px){.update-meta-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.update-banner{margin:0 14px 14px}.update-meta-grid,.update-config-row{grid-template-columns:1fr}}
+
+/* Data table saved-date & period selectors + format badge */
+.shell .date-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#saved-date,#filter-period{height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--accent-border,#d6e2d6);background:#fff;color:var(--accent-ink,#203b31);font-size:13px;font-weight:500}
+#saved-date{max-width:260px}
+.format-pill{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;background:var(--accent-tint,#eef5ef);border:1px solid var(--accent-border,#d4e2d4);color:var(--accent-btn,#247b64);font-size:12px;font-weight:600}
+.dated-only-pill{display:inline-flex;align-items:center;padding:8px 12px;margin:8px 0;border-radius:8px;background:var(--accent-tint,#eef5ef);color:var(--accent-ink-2,#3d5c4c);font-size:13px;font-weight:600}

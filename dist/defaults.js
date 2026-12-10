@@ -23,7 +23,6 @@ export const widgetTypes=[
  ['announcements','Duyurular','Okul','Yayın tarihine göre okul duyuru slaytları.','megaphone','announcements'],
  ['school_summary','Günün özeti','Okul','Aktif sınıf, boş derslik, nöbet ve duyuru özeti.','layers','summary'],
  ['exams','Sınav & etkinlik','Okul','Tarihli, otomatik kalan gün hesaplı takvim.','calendar','timeline'],
- ['menu','Yemek menüsü','Okul','Yemek listesi ve otomatik toplam kalori (kcal).','utensils','menu'],
  ['contact','İletişim bilgileri','Okul','Etiket | Değer biçiminde düzenli okul bilgileri.','phone','kv'],
  ['emergency','Önemli duyuru','Okul','Yüksek dikkat çeken uyarı şeritli bilgilendirme.','alert','alert'],
  ['bells','Zil çizelgesi','Zaman','Tüm günün ders saatleri; aktif dersi vurgular.','bell','bells'],
@@ -45,6 +44,7 @@ export const widgetTypes=[
 export const legacyWidgetTypes=[
  ['next_classrooms','Sonraki ders','Okul','Bir sonraki dersin sınıf–derslik planı (otomatik).','arrow','next_schedule'],
  ['birthday','Doğum günleri','Okul','GG.AA tarihine göre bugünkü ve yaklaşan kutlamalar.','gift','birthday'],
+ ['menu','Yemek menüsü','Okul','Yemek listesi ve otomatik toplam kalori (kcal).','utensils','menu'],
  ['events','Etkinlik takvimi','Okul','Tarihli etkinlik listesi.','calendar','timeline'],
  ['achievements','Başarılarımız','Okul','Öğrenci ve okul başarıları.','award','list'],
  ['clubs','Kulüp duyuruları','Okul','Kulüp toplantı ve etkinlikleri.','users','list'],

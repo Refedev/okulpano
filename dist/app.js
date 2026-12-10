@@ -1,14 +1,15 @@
 import {API} from './api.js';
-import {initialState,makeWidget,widgetTypes,findWidgetType,LIST_RENDERERS,STRUCTURED_RENDERERS,parseStructuredItems,serializeStructuredItems,emptyStructuredRow,clone,DAYS,uid,dateKey,dateText,timeText,periodTimes,PERIOD_PRESETS,THEME_COLORS,themePalette,themeVars,harmonizeThemeWidgets,withPages,widgetsOnPage,boardPage,MAX_PAGES} from './defaults.js';
+import {initialState,makeWidget,widgetTypes,findWidgetType,LIST_RENDERERS,STRUCTURED_RENDERERS,parseStructuredItems,serializeStructuredItems,emptyStructuredRow,clone,DAYS,uid,dateKey,dayName,dateText,timeText,periodTimes,PERIOD_PRESETS,THEME_COLORS,themePalette,themeVars,harmonizeThemeWidgets,withPages,widgetsOnPage,boardPage,MAX_PAGES} from './defaults.js';
 import {boardHTML,widgetContent,icon,esc,todayRows} from './widgets.js';
 import {rotationFrame,ROTATION_COLORS,TURN_MS} from './rotation.js';
 import {validateRows} from './import.js';
 import {createWizardState,setupWizardHTML,waitingDisplayHTML,validateWizardStep,validateWizardAll,validatePeriods,nextPeriodSlot} from './setup.js';
 const api=new API(),app=document.querySelector('#app'),modalRoot=document.querySelector('#modal-root');
-let state,view='designer',selected=null,propertyTab='content',category='Tümü',query='',filterDay=DAYS[0],filterDate='',history=[],future=[],saveTimer,saveQueue=Promise.resolve(),dirty=false,saveError=false,modalData=null,displayState,displayRevision=-1,displayDay='',drag=null,lastPublished=null;
+let state,view='designer',selected=null,propertyTab='content',category='Tümü',query='',filterDay=DAYS[0],filterDate='',filterPeriod='',history=[],future=[],saveTimer,saveQueue=Promise.resolve(),dirty=false,saveError=false,modalData=null,displayState,displayRevision=-1,displayDay='',drag=null,lastPublished=null;
 let pageId,cycleStart,cycleFrame,displayPage,progressTurn=-1,progressAnimation;
 let wizard=null,displayUnconfigured=false,lastClockMinute='',serverStatus=null,showAuthPass=false;
 let itemDraft=null;const rawItemWidgets=new Set();
+let updateInfo=null,updateBannerDismissed=false,updateBusy=false,updateRetryTimer=null,displayBootId='',modalLocked=false;
 const clearItemDraft=()=>{itemDraft=null;};
 const getStructuredRows=(w,renderer)=>(itemDraft&&itemDraft.id===w.id&&itemDraft.renderer===renderer)?itemDraft.rows:parseStructuredItems(renderer,w.items);
 const calcMenuKcalTotal=rows=>(rows||[]).reduce((sum,r)=>{const m=String(r?.kcal||'').match(/\d+/);return sum+(m?Number(m[0]):0);},0);
@@ -59,13 +60,73 @@ async function persist(){
  try{await saveQueue;}catch{}
  return !saveError;
 }
-function modal(title,html,footer='',wide=false){
- modalRoot.innerHTML=`<div class="modal-shade"><section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><div><span class="eyebrow">OKULPANO ÇALIŞMA ALANI</span><h2>${esc(title)}</h2></div><button class="icon-btn" data-action="close-modal" aria-label="Kapat">${icon('close')}</button></header><div class="modal-body">${html}</div>${footer?`<footer>${footer}</footer>`:''}</section></div>`;
+function modal(title,html,footer='',wide=false,locked=false){
+ modalLocked=locked;
+ modalRoot.innerHTML=`<div class="modal-shade"><section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><div><span class="eyebrow">OKULPANO ÇALIŞMA ALANI</span><h2>${esc(title)}</h2></div>${locked?'':`<button class="icon-btn" data-action="close-modal" aria-label="Kapat">${icon('close')}</button>`}</header><div class="modal-body">${html}</div>${footer?`<footer>${footer}</footer>`:''}</section></div>`;
  modalRoot.querySelector('input,select,textarea,button')?.focus();
 }
-function closeModal(){modalRoot.innerHTML='';modalData=null;}
+function closeModal(force=false){if(modalLocked&&!force)return;modalLocked=false;modalRoot.innerHTML='';modalData=null;}
+function updateBannerHTML(){
+ if(!updateInfo?.updateAvailable||updateBannerDismissed||api.demo)return '';
+ return `<div class="update-banner" role="status"><div class="update-banner-text">${icon('download',18)}<span><b>Yeni sürüm mevcut (${esc(updateInfo.remoteShort||'güncel')})</b> · ${esc(updateInfo.remoteMessage||'Güncelleme hazır')}</span></div><div class="update-banner-actions">${button('prompt-update','Güncelle','download','btn-primary btn-sm')}${view!=='settings'?button('navigate','Ayarlar','settings','btn-white btn-sm','data-view="settings"'):''}<button type="button" class="icon-btn" data-action="dismiss-update-banner" aria-label="Bildirimi gizle" title="Gizle">${icon('close',16)}</button></div></div>`;
+}
+function formatIstanbulStamp(iso){
+ if(!iso)return 'Henüz denetlenmedi';
+ const d=new Date(iso);
+ return Number.isFinite(d.getTime())?d.toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'Henüz denetlenmedi';
+}
+function updateCard(){
+ const u=updateInfo||{state:'idle',version:'1.0.0',repo:'Refedev/okulpano',branch:'main',commits:[],writable:true,mode:'zip'};
+ const st=u.demo?'demo':updateBusy?'checking':(u.state||'idle');
+ const badgeMap={
+  available:['Yeni güncelleme var','is-available'],
+  up_to_date:['Güncel','is-ok'],
+  checking:['Denetleniyor…','is-checking'],
+  applying:['Güncelleniyor…','is-checking'],
+  restarting:['Yeniden başlatılıyor…','is-checking'],
+  offline:['İnternet yok','is-offline'],
+  error:['Denetim hatası','is-error'],
+  demo:['Demo modu','is-offline'],
+  idle:['Hazır','is-ok']
+ };
+ const [badgeLabel,badgeCls]=badgeMap[st]||badgeMap.idle;
+ const curCommit=u.currentShort?` · ${u.currentShort}`:'';
+ const commits=Array.isArray(u.commits)?u.commits:[];
+ const safeUrl=typeof u.remoteUrl==='string'&&u.remoteUrl.startsWith('https://github.com/')?u.remoteUrl:'';
+ return `<section class="panel settings-card update-panel" aria-label="Yazılım güncellemesi"><div class="update-head"><div class="section-title"><div><h3>Yazılım güncellemesi</h3><p>GitHub deposundan yeni sürümleri denetler. Yükleme yalnızca sizin onayınızla başlar.</p></div><span class="update-badge ${badgeCls}">${esc(badgeLabel)}</span></div></div><div class="update-meta-grid"><div><span>Mevcut sürüm</span><b>v${esc(u.version||'1.0.0')}${esc(curCommit)}</b></div><div><span>GitHub kaynağı</span><b>${esc(u.repo||'Refedev/okulpano')} (${esc(u.branch||'main')})</b></div><div><span>Son denetim</span><b>${esc(formatIstanbulStamp(u.checkedAt))}</b></div><div><span>Güncelleme yöntemi</span><b>${u.mode==='git'?'Git (hızlı eşitleme)':'GitHub Arşivi (ZIP)'}</b></div></div>${u.writable===false&&!api.demo?`<div class="info-box">${icon('alert',19)}<p>Uygulama klasörüne yazma izni yok. Raspberry Pi’de güncelleme için bir kez <code>bash deploy/install.sh</code> komutunu çalıştırın.</p></div>`:''}${u.updateAvailable?`<div class="update-release"><div class="update-release-head"><div><span class="update-version-arrow">${esc(u.currentShort||'mevcut')} ${icon('arrow',14)} <b>${esc(u.remoteShort||'yeni')}</b></span>${u.aheadBy?`<small>${u.aheadBy} yeni değişiklik</small>`:''}</div>${safeUrl?`<a class="btn btn-white btn-sm" href="${esc(safeUrl)}" target="_blank" rel="noopener">${icon('external',14)} GitHub’da incele</a>`:''}</div><p class="update-release-msg">${esc(u.remoteMessage||'Yeni sürüm hazır.')}</p>${u.remoteDate?`<small class="update-release-date">Tarih: ${esc(formatIstanbulStamp(u.remoteDate))}${u.remoteAuthor?' · '+esc(u.remoteAuthor):''}</small>`:''}${commits.length?`<ul class="update-commits">${commits.map(c=>`<li><code>${esc(c.sha)}</code><span>${esc(c.message)}</span></li>`).join('')}</ul>`:''}</div>`:''}${u.error?`<div class="update-error-note ${st==='offline'?'is-offline':''}">${icon(st==='offline'?'wifi':'alert',17)}<span>${esc(u.error)}</span></div>`:''}<div class="update-actions">${button('check-update',updateBusy||st==='checking'?'Denetleniyor…':'Güncellemeleri denetle','download','btn-white',updateBusy||st==='checking'||api.demo?'disabled':'')}${u.updateAvailable&&u.writable!==false&&!api.demo?button('prompt-update','Güncellemeyi yükle ve yeniden başlat','upload','btn-primary',updateBusy?'disabled':''):''}</div><details class="update-source"><summary>Güncelleme kaynağını düzenle (${esc(u.repo||'Refedev/okulpano')} · ${esc(u.branch||'main')})</summary><form id="update-config-form"><div class="update-config-row">${field('GitHub deposu',input('repo',u.repo||'Refedev/okulpano','text','required maxlength="120" placeholder="Refedev/okulpano"'))}${field('Dal (branch)',input('branch',u.branch||'main','text','required maxlength="120" placeholder="main"'))}</div><button type="submit" class="btn btn-white small">${icon('save',15)} Kaynağı kaydet</button></form></details></section>`;
+}
+function refreshUpdateUI(){
+ const settingsBtn=document.querySelector('.nav-item[data-view="settings"]');
+ if(settingsBtn){
+  let dot=settingsBtn.querySelector('.nav-dot');
+  if(updateInfo?.updateAvailable&&!api.demo){
+   if(!dot){dot=document.createElement('span');dot.className='nav-dot';dot.title='Yeni güncelleme var';dot.setAttribute('aria-label','Yeni güncelleme var');settingsBtn.insertBefore(dot,settingsBtn.querySelector('.nav-count'));}
+  }else if(dot){dot.remove();}
+ }
+ const bannerSlot=document.querySelector('#update-banner-slot');
+ if(bannerSlot)bannerSlot.innerHTML=updateBannerHTML();
+ const panelSlot=document.querySelector('#update-panel-slot');
+ if(panelSlot){
+  const activeEl=document.activeElement;
+  if(!activeEl||!panelSlot.contains(activeEl)){
+   const wasOpen=!!panelSlot.querySelector('.update-source')?.open;
+   panelSlot.innerHTML=updateCard();
+   if(wasOpen){const det=panelSlot.querySelector('.update-source');if(det)det.open=true;}
+  }
+ }
+}
+async function loadUpdateStatus(){
+ clearTimeout(updateRetryTimer);
+ try{
+  updateInfo=await api.updateStatus();
+  refreshUpdateUI();
+  if(updateInfo?.state==='checking'){
+   updateRetryTimer=setTimeout(()=>loadUpdateStatus(),3000);
+  }
+ }catch{}
+}
 function route(next){
- clearItemDraft();
+ clearItemDraft();filterPeriod='';filterDate='';
  if(next==='library'){view='designer';query='';selected=null;renderApp();openLibrary();return;}
  view=next==='overview'?'designer':next;query='';selected=null;renderApp();
 }
@@ -77,7 +138,7 @@ function renderApp(){
  const navCounts={classrooms:state.classrooms.length,duty:state.duty.length,announcements:state.announcements.length,media:state.media.length};
  const publishSummary=lastPublished?'Son yayın: '+new Date(lastPublished).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}):'Henüz yayınlanmadı';
  const publishTitle=lastPublished?'Son yayın: '+new Date(lastPublished).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'Henüz TV’ye yayınlanmadı';
- app.innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="/" title="OkulPano" aria-label="OkulPano ana sayfa"><img src="/mark.svg" alt=""><span class="brand-text"><b>okulpano</b><small>Pano yönetimi</small></span></a><nav aria-label="Yönetim bölümleri">${nav.map(([id,ico,label])=>`<button type="button" class="nav-item ${view===id?'active':''}" data-action="navigate" data-view="${id}" aria-label="${label}" data-tooltip="${label}" ${view===id?'aria-current="page"':''}>${icon(ico,20)}<span class="nav-text">${label}</span>${navCounts[id]?`<span class="nav-count">${navCounts[id]}</span>`:''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="sidebar-publish" title="${esc(publishTitle)}"><span class="live-dot"></span><span>${esc(publishSummary)}</span></div><button type="button" class="sidebar-link" data-action="help" aria-label="Yardım" data-tooltip="Yardım">${icon('help',19)}<span class="nav-text">Yardım</span></button>${!api.demo?`<button type="button" class="sidebar-link" data-action="logout" aria-label="Çıkış yap" data-tooltip="Çıkış yap">${icon('logout',19)}<span class="nav-text">Çıkış yap</span></button>`:''}</div></aside><main class="main"><header class="topbar"><button class="school-context" data-action="navigate" data-view="settings" title="Okul bilgilerini düzenle">${icon('book',20)}<span><b>${esc(state.settings.school)}</b><small>${esc(state.settings.subtitle||'Okul bilgileri · düzenlemek için tıklayın')}</small></span></button><div class="topbar-right"><span id="save-label" class="save-state" aria-live="polite"></span><span class="local-badge"><i></i>${api.demo?'DEMO':'YEREL AĞ'}</span></div></header><div class="page-heading"><div><h1>${labels[view]||'Pano'}${view==='designer'?'<span class="tag-outline">Taslak</span>':''}</h1><p>${descriptions[view]||''}</p></div><div class="heading-actions">${button('preview','Önizleme','monitor','btn-white')}${button('publish','Yayınla','upload','btn-primary')}</div></div>${api.demo?'<div class="demo-note">'+icon('circle',14)+' Demo: Değişiklikler yalnızca bu tarayıcıya kaydedilir.</div>':''}<div class="page-content">${view==='designer'?designer():view==='classrooms'||view==='duty'?dataTable():view==='announcements'?announcements():view==='media'?media():settings()}</div></main></div>`;
+ app.innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="/" title="OkulPano" aria-label="OkulPano ana sayfa"><img src="/mark.svg" alt=""><span class="brand-text"><b>okulpano</b><small>Pano yönetimi</small></span></a><nav aria-label="Yönetim bölümleri">${nav.map(([id,ico,label])=>`<button type="button" class="nav-item ${view===id?'active':''}" data-action="navigate" data-view="${id}" aria-label="${label}" data-tooltip="${label}" ${view===id?'aria-current="page"':''}>${icon(ico,20)}<span class="nav-text">${label}</span>${id==='settings'&&updateInfo?.updateAvailable&&!api.demo?'<span class="nav-dot" title="Yeni güncelleme var" aria-label="Yeni güncelleme var"></span>':''}${navCounts[id]?`<span class="nav-count">${navCounts[id]}</span>`:''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="sidebar-publish" title="${esc(publishTitle)}"><span class="live-dot"></span><span>${esc(publishSummary)}</span></div><button type="button" class="sidebar-link" data-action="help" aria-label="Yardım" data-tooltip="Yardım">${icon('help',19)}<span class="nav-text">Yardım</span></button>${!api.demo?`<button type="button" class="sidebar-link" data-action="logout" aria-label="Çıkış yap" data-tooltip="Çıkış yap">${icon('logout',19)}<span class="nav-text">Çıkış yap</span></button>`:''}</div></aside><main class="main"><header class="topbar"><button class="school-context" data-action="navigate" data-view="settings" title="Okul bilgilerini düzenle">${icon('book',20)}<span><b>${esc(state.settings.school)}</b><small>${esc(state.settings.subtitle||'Okul bilgileri · düzenlemek için tıklayın')}</small></span></button><div class="topbar-right"><span id="save-label" class="save-state" aria-live="polite"></span><span class="local-badge"><i></i>${api.demo?'DEMO':'YEREL AĞ'}</span></div></header><div class="page-heading"><div><h1>${labels[view]||'Pano'}${view==='designer'?'<span class="tag-outline">Taslak</span>':''}</h1><p>${descriptions[view]||''}</p></div><div class="heading-actions">${button('preview','Önizleme','monitor','btn-white')}${button('publish','Yayınla','upload','btn-primary')}</div></div><div id="update-banner-slot">${updateBannerHTML()}</div>${api.demo?'<div class="demo-note">'+icon('circle',14)+' Demo: Değişiklikler yalnızca bu tarayıcıya kaydedilir.</div>':''}<div class="page-content">${view==='designer'?designer():view==='classrooms'||view==='duty'?dataTable():view==='announcements'?announcements():view==='media'?media():settings()}</div></main></div>`;
  bindBoard();fitBoards();statusLabel();
 }
 
@@ -161,7 +222,7 @@ function widgetProperties(w){
   custom+=field('Gösterilecek ders',select('period',w.period,periodOpts,'data-prop'));
  }
  if(r==='next_schedule')custom+=`<p class="field-help">Bir sonraki ders otomatik seçilir.</p>${button('navigate','Derslik planını düzenle','edit','btn-white small','data-view="classrooms"')}`;
- if(['duty','schedule','next_schedule','free_rooms'].includes(r)&&(w.scroll||'page')==='page')custom+=field(r==='schedule'||r==='next_schedule'?'Sayfa başına üst sınır':r==='free_rooms'?'Sayfadaki derslik sayısı':'Sayfadaki kayıt',input('limit',w.limit,'number','min="1" max="12" data-prop'),r==='duty'?'TV’de her çeyrekte en fazla 5 öğretmen gösterilir.':'TV’de alanın elverdiği ölçüde sayfalama yapılır.');
+ if(['duty','schedule','next_schedule','free_rooms'].includes(r)&&(w.scroll||'page')==='page')custom+=field(r==='schedule'||r==='next_schedule'?'Sayfa başına üst sınır':r==='free_rooms'?'Sayfadaki derslik sayısı':'Sayfadaki kayıt',input('limit',w.limit,'number','min="1" max="12" data-prop'),'TV’de alanın elverdiği ölçüde sayfalama yapılır.');
  if(r==='free_rooms')custom+=button('navigate','Derslik planını düzenle','edit','btn-white small','data-view="classrooms"');
  if(r==='bells')custom+=`<p class="field-help">Ayarlar’daki ders ve zil saatlerinden otomatik okunur.</p>${button('navigate','Zil saatlerini düzenle','edit','btn-white small','data-view="settings"')}`;
  if(r==='summary')custom+=`<p class="field-help">Derslik, nöbet, duyuru ve zil saatlerinden canlı hesaplanır.</p>`;
@@ -198,15 +259,30 @@ function library(inModal=false){
 
 function dataTable(){
  const kind=view,q=query.toLocaleLowerCase('tr');
+ const allRows=state[kind]||[];
+ const datedKeys=Array.from(new Set(allRows.map(r=>r.tarih).filter(Boolean))).sort();
+ const datedCounts=new Map();
+ for(const r of allRows)if(r.tarih)datedCounts.set(r.tarih,(datedCounts.get(r.tarih)||0)+1);
+ const hasWeekly=allRows.some(r=>!r.tarih);
+ if(!filterDate&&!hasWeekly&&datedKeys.length){
+  const today=dateKey();
+  filterDate=datedKeys.includes(today)?today:(datedKeys.find(d=>d>=today)||datedKeys[datedKeys.length-1]);
+ }
  const fields=kind==='classrooms'?r=>[r.sinif,r.ders,r.derslik,r.ogretmen,r.gun,r.tarih]:r=>[r.ad,r.yer,r.gun,r.tarih];
- const rows=state[kind].filter(r=>(filterDate?r.tarih===filterDate:!r.tarih&&r.gun===filterDay)&&(!q||fields(r).join(' ').toLocaleLowerCase('tr').includes(q)));
- rows.sort(kind==='classrooms'?(a,b)=>Number(a.ders)-Number(b.ders)||String(a.sinif).localeCompare(b.sinif,'tr',{numeric:true}):(a,b)=>String(a.yer).localeCompare(b.yer,'tr')||String(a.ad).localeCompare(b.ad,'tr'));
+ const rows=allRows.filter(r=>(filterDate==='__all__'?true:filterDate?r.tarih===filterDate:!r.tarih&&r.gun===filterDay)&&(kind!=='classrooms'||!filterPeriod||Number(r.ders)===Number(filterPeriod))&&(!q||fields(r).join(' ').toLocaleLowerCase('tr').includes(q)));
+ rows.sort(kind==='classrooms'?(a,b)=>Number(a.ders)-Number(b.ders)||String(a.sinif).localeCompare(b.sinif,'tr',{numeric:true}):(a,b)=>String(a.tarih||a.gun).localeCompare(b.tarih||b.gun)||String(a.yer).localeCompare(b.yer,'tr')||String(a.ad).localeCompare(b.ad,'tr'));
  const emptyCols=kind==='classrooms'?6:4;
- return `<section class="panel data-panel"><div class="data-toolbar"><div class="data-toolbar-title"><h3>${kind==='classrooms'?'Derslik programı':'Nöbet çizelgesi'}</h3><span class="count-pill">${state[kind].length} kayıt</span></div><div class="toolbar-group">${button('template','Şablon','download','btn-white small')}${button('import','Excel / CSV yükle','upload','btn-white small')}${button('add-row','Kayıt ekle','plus','btn-primary small')}</div></div><div class="data-filters"><div class="day-tabs">${DAYS.slice(0,5).map(d=>`<button class="${!filterDate&&filterDay===d?'active':''}" data-action="day" data-day="${d}">${d}</button>`).join('')}${select('weekend',filterDate?'':filterDay,[['','Diğer günler'],...DAYS.slice(5)],'id="weekend-day"')}</div><div class="date-filter"><label>Özel tarih ${input('filter-date',filterDate,'date','id="filter-date"')}</label>${filterDate?'<button class="icon-btn" data-action="clear-date" aria-label="Tarihi temizle">'+icon('close',15)+'</button>':''}</div></div><div class="table-search"><label class="search-input">${icon('search',17)}<input id="table-search" placeholder="${kind==='classrooms'?'Sınıf, derslik veya öğretmen ara…':'Öğretmen veya görev yeri ara…'}" value="${esc(query)}"></label><small>${rows.length} kayıt gösteriliyor</small></div><div class="table-scroll"><table><thead><tr>${(kind==='classrooms'?['SINIF','DERS','DERSLİK','ÖĞRETMEN','GÜN / TARİH']:['ÖĞRETMEN','GÖREV YERİ','GÜN / TARİH']).map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${kind==='classrooms'?`<td><span class="class-badge">${esc(r.sinif)}</span></td><td>${r.ders}. ders <small>${esc(state.settings.periods[r.ders-1]?.join(' – ')||'')}</small></td><td><span class="room-badge">${esc(r.derslik)}</span></td><td>${esc(r.ogretmen||'—')}</td>`:`<td><span class="person-inline"><span class="tiny-avatar">${esc((r.ad||'').trim()[0]?.toLocaleUpperCase('tr')||'?')}</span>${esc(r.ad)}</span></td><td>${esc(r.yer)}</td>`}<td>${esc(r.tarih||r.gun)}</td><td class="row-actions"><button class="icon-btn" data-action="edit-row" data-id="${r.id}" title="Düzenle">${icon('edit',16)}</button><button class="icon-btn delete" data-action="delete-row" data-id="${r.id}" title="Sil">${icon('trash',16)}</button></td></tr>`).join('')||`<tr><td colspan="${emptyCols}"><div class="empty-state">${icon(kind==='classrooms'?'table':'users',40)}<h3>Bu gün için kayıt yok.</h3><p>Yeni bir kayıt ekleyebilir veya tablonuzu yükleyebilirsiniz.</p></div></td></tr>`}</tbody></table></div><div class="table-foot">${icon('help',16)} Haftalık kayıtlar her hafta tekrarlanır. Tarihe özel derslik kaydı aynı sınıfın o dersteki haftalık kaydının yerine geçer.${rows.length>500?' İlk 500 kayıt gösteriliyor; arama ile daraltın.':''}</div></section>`;
+ const formatDateOpt=dk=>{const [y,m,d]=dk.split('-');const dn=dayName(new Date(dk+'T12:00:00+03:00'));return `${d}.${m}.${y} · ${dn} (${datedCounts.get(dk)||0})`;};
+ const savedDateSelect=datedKeys.length?select('saved-date',filterDate,[['',hasWeekly?'Haftalık günler':'Tarih seçin'],['__all__',`Tüm kayıtlar (${allRows.length})`],...datedKeys.map(dk=>[dk,formatDateOpt(dk)])],'id="saved-date" aria-label="Kayıtlı tarihler"'):'';
+ const maxPeriod=Math.max(state.settings.periods.length,...allRows.map(r=>Number(r.ders)||0),10);
+ const periodFilterSelect=kind==='classrooms'?select('filter-period',filterPeriod,[['','Tüm dersler'],...Array.from({length:Math.min(12,maxPeriod)},(_,i)=>[String(i+1),`${i+1}. ders`])],'id="filter-period" aria-label="Ders saati filtresi"'):'';
+ const dateInputVal=filterDate==='__all__'?'':filterDate;
+ const dayTabsMarkup=hasWeekly||!datedKeys.length?`<div class="day-tabs">${DAYS.slice(0,5).map(d=>`<button class="${!filterDate&&filterDay===d?'active':''}" data-action="day" data-day="${d}">${d}</button>`).join('')}${select('weekend',filterDate?'':filterDay,[['','Diğer günler'],...DAYS.slice(5)],'id="weekend-day"')}</div>`:'<div class="dated-only-pill">Tarihli çizelge</div>';
+ return `<section class="panel data-panel"><div class="data-toolbar"><div class="data-toolbar-title"><h3>${kind==='classrooms'?'Derslik programı':'Nöbet çizelgesi'}</h3><span class="count-pill">${allRows.length} kayıt</span></div><div class="toolbar-group">${button('template','Şablon','download','btn-white small')}${button('import','Excel / CSV yükle','upload','btn-white small')}${button('add-row','Kayıt ekle','plus','btn-primary small')}</div></div><div class="data-filters">${dayTabsMarkup}<div class="date-filter">${periodFilterSelect}${savedDateSelect}<label>Özel tarih ${input('filter-date',dateInputVal,'date','id="filter-date"')}</label>${dateInputVal?'<button class="icon-btn" data-action="clear-date" aria-label="Tarihi temizle">'+icon('close',15)+'</button>':''}</div></div><div class="table-search"><label class="search-input">${icon('search',17)}<input id="table-search" placeholder="${kind==='classrooms'?'Sınıf, derslik veya alan ara…':'Öğretmen veya görev yeri ara…'}" value="${esc(query)}"></label><small>${rows.length} kayıt gösteriliyor</small></div><div class="table-scroll"><table><thead><tr>${(kind==='classrooms'?['SINIF','DERS','DERSLİK','ALAN / ÖĞRETMEN','GÜN / TARİH']:['ÖĞRETMEN','GÖREV YERİ','GÜN / TARİH']).map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${kind==='classrooms'?`<td><span class="class-badge">${esc(r.sinif)}</span></td><td>${r.ders}. ders <small>${esc(state.settings.periods[r.ders-1]?.join(' – ')||'')}</small></td><td><span class="room-badge">${esc(r.derslik)}</span></td><td>${esc(r.ogretmen||'—')}</td>`:`<td><span class="person-inline"><span class="tiny-avatar">${esc((r.ad||'').trim()[0]?.toLocaleUpperCase('tr')||'?')}</span>${esc(r.ad)}</span></td><td>${esc(r.yer)}</td>`}<td>${esc(r.tarih||r.gun)}</td><td class="row-actions"><button class="icon-btn" data-action="edit-row" data-id="${r.id}" title="Düzenle">${icon('edit',16)}</button><button class="icon-btn delete" data-action="delete-row" data-id="${r.id}" title="Sil">${icon('trash',16)}</button></td></tr>`).join('')||`<tr><td colspan="${emptyCols}"><div class="empty-state">${icon(kind==='classrooms'?'table':'users',40)}<h3>Bu gün için kayıt yok.</h3><p>Yeni bir kayıt ekleyebilir veya tablonuzu yükleyebilirsiniz.</p></div></td></tr>`}</tbody></table></div><div class="table-foot">${icon('help',16)} Haftalık ve tarihli kayıtların yanı sıra okulunuzun çok sütunlu nöbet ve 10 derslik haftalık çizelge Excel/CSV dosyalarını da doğrudan yükleyebilirsiniz.${rows.length>500?' İlk 500 kayıt gösteriliyor; filtre veya arama ile daraltın.':''}</div></section>`;
 }
 function announcements(){return `<div class="section-actions"><span class="muted">${state.announcements.length} duyuru · TV’de otomatik geçiş</span>${button('add-announcement','Duyuru ekle','plus','btn-primary')}</div><div class="announcement-cards">${state.announcements.map(a=>`<article class="announcement-admin"><div class="announcement-admin-head"><span class="tag-outline">${esc(a.tag||'DUYURU')}</span><div><button class="icon-btn" data-action="edit-announcement" data-id="${a.id}" title="Düzenle">${icon('edit',17)}</button><button class="icon-btn delete" data-action="delete-announcement" data-id="${a.id}" title="Sil">${icon('trash',17)}</button></div></div><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p><footer>${icon('calendar',15)} ${a.date?esc(a.date):'Hemen başlar'} ${a.end?' — '+esc(a.end):' · Süresiz'}</footer></article>`).join('')||'<div class="empty-state">Henüz duyuru eklenmedi.</div>'}</div>`;}
 function media(){return `<div class="section-actions"><span class="muted">Fotoğraf ve videolar · ${api.demo?'Demo: 3':'Pi: 25'} MB / dosya</span><label class="btn btn-primary">${icon('upload',17)} Dosya yükle<input id="media-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" hidden multiple></label></div><div class="upload-drop" id="media-drop">${icon('images',36)}<h3>Okulunuzun hikâyesini görsellerle anlatın.</h3><p>Fotoğraf veya videoları buraya bırakın. PNG, JPG, WebP, GIF, MP4, WebM.</p></div><div class="media-grid">${state.media.map(m=>`<article class="media-card">${m.type.startsWith('video/')?`<video src="${esc(m.url)}" muted preload="metadata"></video>`:`<img src="${esc(m.url)}" alt="${esc(m.name)}" loading="lazy">`}<div><span><b>${esc(m.name)}</b><small>${m.type.startsWith('video/')?'Video':'Görsel'}</small></span><button class="icon-btn delete" data-action="delete-media" data-id="${m.id}" title="Kütüphaneden kaldır">${icon('trash',17)}</button></div></article>`).join('')}</div>`;}
-function settings(){return `<form id="settings-form" class="settings-layout"><section class="panel settings-card"><div class="section-title"><div><h3>Okul kimliği</h3><p>TV ekranının üst kısmında görünen bilgiler.</p></div>${icon('book',24)}</div>${field('Okul adı',input('school',state.settings.school,'text','required maxlength="100"'))}${field('Alt başlık / slogan (isteğe bağlı)',input('subtitle',state.settings.subtitle||'','text','maxlength="160" placeholder="Örn. Yenişehir / Mersin"'))}${field('Alt bilgi bandı',`<textarea name="ticker" rows="3" maxlength="1000">${esc(state.settings.ticker)}</textarea>`)}<div class="field"><span>Okul logosu</span><div class="logo-picker">${state.settings.logo?`<img src="${esc(state.settings.logo)}" alt="Mevcut logo">`:'<img src="/mark.svg" alt="Varsayılan simge">'}<label class="btn btn-white small">${icon('upload',16)} Logo yükle<input id="logo-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>${button('remove-logo','Kaldır','trash','btn-white small',state.settings.logo?'':'disabled')}</div></div></section><section class="panel settings-card"><div class="section-title"><div><h3>Ekran görünümü</h3><p>Televizyonunuza uygun yerleşimi seçin.</p></div>${icon('monitor',24)}</div>${field('Ekran oranı',select('ratio',state.settings.ratio,[['16:9','16:9 · Yatay televizyon'],['9:16','9:16 · Dikey ekran'],['4:3','4:3 · Klasik ekran']]))}${field('Tema',select('theme',state.settings.theme,[['light','Aydınlık · Açık ve ferah'],['dark','Gece · Koyu ve sakin']]))}${field('Tema rengi',`<div class="theme-color-picker"><div class="swatches">${THEME_COLORS.map(([hex,name])=>`<button type="button" class="swatch ${String(state.settings.accent||'').toLowerCase()===hex?'active':''}" style="background:${hex}" data-action="settings-accent" data-color="${hex}" title="${name}" aria-label="${name}" aria-pressed="${String(state.settings.accent||'').toLowerCase()===hex}"></button>`).join('')}<input id="settings-accent-input" name="accent" type="color" value="${esc(state.settings.accent)}" title="Özel tema rengi" aria-label="Özel tema rengi"></div><code class="accent-hex" data-settings-accent-hex>${esc(String(state.settings.accent||'').toUpperCase())}</code></div>`,'TV panosu ve yönetim paneli seçilen renge göre güncellenir.')}<div class="info-box">${icon('clock',19)}<p>Saat, gün ve tarihler <b>Europe/Istanbul</b> saat dilimine göre hesaplanır.</p></div></section><section class="panel settings-card"><div class="section-title"><div><h3>Ders ve zil saatleri</h3><p>Otomatik ders ve teneffüs widget’larının kaynağı.</p></div>${icon('bell',23)}</div><div class="period-presets"><span>Hazır şablon:</span>${PERIOD_PRESETS.map(p=>`<button type="button" class="preset-pill ${state.settings.periods.length===p.count?'active':''}" data-action="apply-period-preset" data-count="${p.count}" title="${esc(p.note)}">${esc(p.label)}</button>`).join('')}</div><div class="period-editor">${state.settings.periods.map(([start,end],i)=>`<div class="period-row-admin"><span>${i+1}. ders</span>${input('start-'+i,start,'time','required')}${icon('arrow',15)}${input('end-'+i,end,'time','required')}<button type="button" class="icon-btn delete" data-action="remove-period" data-index="${i}" title="Bu dersi sil" ${state.settings.periods.length<=1?'disabled':''}>${icon('trash',15)}</button></div>`).join('')}</div><div class="settings-period-actions"><button type="button" class="btn btn-white small" data-action="add-period" ${state.settings.periods.length>=12?'disabled':''}>${icon('plus',15)} Ders saati ekle (${state.settings.periods.length}/12)</button></div></section><section class="panel settings-card"><div class="section-title"><div><h3>Yedekleme ve hesap</h3><p>Tüm yerleşim ve kayıtlarınız elinizin altında.</p></div>${icon('save',23)}</div><p class="muted">JSON yedeği yerleşimi, tabloları ve duyuruları içerir. Medya dosyaları sunucuda saklanır.</p><div class="settings-backup">${button('export','Yedeği indir','download','btn-white')}<label class="btn btn-white">${icon('upload',17)} Yedeği geri yükle<input id="restore-upload" type="file" accept=".json" hidden></label></div><div class="settings-account-actions">${button('open-wizard','Kurulum sihirbazını yeniden aç','settings','btn-white')}${!api.demo?button('change-password','Yönetici şifresini değiştir','lock','btn-white'):''}</div><div class="info-box"><p>TV adresi: <code>/display</code><br>Yönetim adresi: <code>/admin</code><br>Son yayın: ${lastPublished?esc(new Date(lastPublished).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})):'Henüz yayınlanmadı'}</p></div></section><div class="settings-submit-bar"><span>Değişiklikler önce taslağa kaydedilir. TV’ye göndermek için üstten <b>Yayınla</b>’ya basın.</span><button type="submit" class="btn btn-primary">${icon('save',17)} Ayarları kaydet</button></div></form>`;}
+function settings(){return `<div class="settings-stack"><form id="settings-form" class="settings-layout"><section class="panel settings-card"><div class="section-title"><div><h3>Okul kimliği</h3><p>TV ekranının üst kısmında görünen bilgiler.</p></div>${icon('book',24)}</div>${field('Okul adı',input('school',state.settings.school,'text','required maxlength="100"'))}${field('Alt başlık / slogan (isteğe bağlı)',input('subtitle',state.settings.subtitle||'','text','maxlength="160" placeholder="Örn. Yenişehir / Mersin"'))}${field('Alt bilgi bandı',`<textarea name="ticker" rows="3" maxlength="1000">${esc(state.settings.ticker)}</textarea>`)}<div class="field"><span>Okul logosu</span><div class="logo-picker">${state.settings.logo?`<img src="${esc(state.settings.logo)}" alt="Mevcut logo">`:'<img src="/mark.svg" alt="Varsayılan simge">'}<label class="btn btn-white small">${icon('upload',16)} Logo yükle<input id="logo-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>${button('remove-logo','Kaldır','trash','btn-white small',state.settings.logo?'':'disabled')}</div></div></section><section class="panel settings-card"><div class="section-title"><div><h3>Ekran görünümü</h3><p>Televizyonunuza uygun yerleşimi seçin.</p></div>${icon('monitor',24)}</div>${field('Ekran oranı',select('ratio',state.settings.ratio,[['16:9','16:9 · Yatay televizyon'],['9:16','9:16 · Dikey ekran'],['4:3','4:3 · Klasik ekran']]))}${field('Tema',select('theme',state.settings.theme,[['light','Aydınlık · Açık ve ferah'],['dark','Gece · Koyu ve sakin']]))}${field('Tema rengi',`<div class="theme-color-picker"><div class="swatches">${THEME_COLORS.map(([hex,name])=>`<button type="button" class="swatch ${String(state.settings.accent||'').toLowerCase()===hex?'active':''}" style="background:${hex}" data-action="settings-accent" data-color="${hex}" title="${name}" aria-label="${name}" aria-pressed="${String(state.settings.accent||'').toLowerCase()===hex}"></button>`).join('')}<input id="settings-accent-input" name="accent" type="color" value="${esc(state.settings.accent)}" title="Özel tema rengi" aria-label="Özel tema rengi"></div><code class="accent-hex" data-settings-accent-hex>${esc(String(state.settings.accent||'').toUpperCase())}</code></div>`,'TV panosu ve yönetim paneli seçilen renge göre güncellenir.')}<div class="info-box">${icon('clock',19)}<p>Saat, gün ve tarihler <b>Europe/Istanbul</b> saat dilimine göre hesaplanır.</p></div></section><section class="panel settings-card"><div class="section-title"><div><h3>Ders ve zil saatleri</h3><p>Otomatik ders ve teneffüs widget’larının kaynağı.</p></div>${icon('bell',23)}</div><div class="period-presets"><span>Hazır şablon:</span>${PERIOD_PRESETS.map(p=>`<button type="button" class="preset-pill ${state.settings.periods.length===p.count?'active':''}" data-action="apply-period-preset" data-count="${p.count}" title="${esc(p.note)}">${esc(p.label)}</button>`).join('')}</div><div class="period-editor">${state.settings.periods.map(([start,end],i)=>`<div class="period-row-admin"><span>${i+1}. ders</span>${input('start-'+i,start,'time','required')}${icon('arrow',15)}${input('end-'+i,end,'time','required')}<button type="button" class="icon-btn delete" data-action="remove-period" data-index="${i}" title="Bu dersi sil" ${state.settings.periods.length<=1?'disabled':''}>${icon('trash',15)}</button></div>`).join('')}</div><div class="settings-period-actions"><button type="button" class="btn btn-white small" data-action="add-period" ${state.settings.periods.length>=12?'disabled':''}>${icon('plus',15)} Ders saati ekle (${state.settings.periods.length}/12)</button></div></section><section class="panel settings-card"><div class="section-title"><div><h3>Yedekleme ve hesap</h3><p>Tüm yerleşim ve kayıtlarınız elinizin altında.</p></div>${icon('save',23)}</div><p class="muted">JSON yedeği yerleşimi, tabloları ve duyuruları içerir. Medya dosyaları sunucuda saklanır.</p><div class="settings-backup">${button('export','Yedeği indir','download','btn-white')}<label class="btn btn-white">${icon('upload',17)} Yedeği geri yükle<input id="restore-upload" type="file" accept=".json" hidden></label></div><div class="settings-account-actions">${button('open-wizard','Kurulum sihirbazını yeniden aç','settings','btn-white')}${!api.demo?button('change-password','Yönetici şifresini değiştir','lock','btn-white'):''}</div><div class="info-box"><p>TV adresi: <code>/display</code><br>Yönetim adresi: <code>/admin</code><br>Son yayın: ${lastPublished?esc(new Date(lastPublished).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})):'Henüz yayınlanmadı'}</p></div></section><div class="settings-submit-bar"><span>Değişiklikler önce taslağa kaydedilir. TV’ye göndermek için üstten <b>Yayınla</b>’ya basın.</span><button type="submit" class="btn btn-primary">${icon('save',17)} Ayarları kaydet</button></div></form><div id="update-panel-slot">${updateCard()}</div></div>`;}
 function syncSettingsFormToDraft(){
  const form=document.querySelector('#settings-form');if(!form)return;
  const data=Object.fromEntries(new FormData(form));
@@ -267,8 +343,9 @@ document.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=nul
 document.addEventListener('pointercancel',()=>{if(drag){drag=null;renderApp();}});
 function openLibrary(){category='Tümü';query='';modal('Widget ekle',library(true),'',true);}
 function rowModal(id=null){
- const r=state[view].find(r=>r.id===id)||{gun:filterDay,tarih:filterDate,sinif:'',ders:1,derslik:'',ogretmen:'',ad:'',yer:''};modalData={kind:view,id};
- const specific=view==='classrooms'?`<div class="field-row">${field('Sınıf',input('sinif',r.sinif,'text','required placeholder="9/A" maxlength="30"'))}${field('Ders',input('ders',r.ders,'number','required min="1" max="12"'))}</div>${field('Derslik',input('derslik',r.derslik,'text','required placeholder="7" maxlength="40"'))}${field('Öğretmen (isteğe bağlı)',input('ogretmen',r.ogretmen,'text','maxlength="100"'))}`:`${field('Öğretmen adı',input('ad',r.ad,'text','required maxlength="100"'))}${field('Görev yeri',input('yer',r.yer,'text','required placeholder="1. kat" maxlength="100"'))}`;
+ const defaultDate=filterDate==='__all__'?'':filterDate;
+ const r=state[view].find(r=>r.id===id)||{gun:filterDay,tarih:defaultDate,sinif:'',ders:Number(filterPeriod)||1,derslik:'',ogretmen:'',ad:'',yer:''};modalData={kind:view,id};
+ const specific=view==='classrooms'?`<div class="field-row">${field('Sınıf',input('sinif',r.sinif,'text','required placeholder="9-B" maxlength="30"'))}${field('Ders',input('ders',r.ders,'number','required min="1" max="12"'))}</div>${field('Derslik',input('derslik',r.derslik,'text','required placeholder="D-10 veya Atölye" maxlength="60"'))}${field('Alan / Öğretmen (isteğe bağlı)',input('ogretmen',r.ogretmen,'text','maxlength="100"'))}`:`${field('Öğretmen adı',input('ad',r.ad,'text','required maxlength="100"'))}${field('Görev yeri',input('yer',r.yer,'text','required placeholder="1. kat" maxlength="100"'))}`;
  modal(id?'Kaydı düzenle':'Yeni kayıt',`<form id="row-form">${specific}<div class="field-row">${field('Haftanın günü',select('gun',r.gun||filterDay,DAYS))}${field('Özel tarih (isteğe bağlı)',input('tarih',r.tarih,'date'))}</div><div class="info-box">${icon('calendar',18)}<p>Tarih seçilirse kayıt yalnızca o gün geçerlidir. Boş bırakırsanız her hafta tekrarlanır.</p></div><button class="btn btn-primary full" type="submit">${icon('save',17)} Kaydet</button></form>`);
 }
 function announcementModal(id=null){
@@ -418,11 +495,17 @@ document.addEventListener('click',async e=>{
   else if(a==='add-row')rowModal();else if(a==='edit-row')rowModal(el.dataset.id);
   else if(a==='delete-row'){snapshot();state[view]=state[view].filter(r=>r.id!==el.dataset.id);changed();toast('Kayıt silindi.');}
   else if(a==='template'){downloadTemplate(view);}
-  else if(a==='import'){modalData={kind:view};modal('Tabloyu içe aktar',`<div class="import-steps"><span class="active">1. Dosya seç</span><i></i><span>2. Kontrol et</span><i></i><span>3. Aktar</span></div><label class="file-drop">${icon('upload',40)}<b>Excel veya CSV dosyanızı seçin</b><span>.xlsx, .csv · en fazla 8 MB · 10.000 satır</span><input id="table-upload" type="file" accept=".xlsx,.csv" hidden></label><p class="field-help">İlk sayfanın ilk satırında sütun başlıkları bulunmalı. ${view==='classrooms'?'gun, tarih, sinif, ders, derslik, ogretmen':'gun, tarih, ad, yer'}. Gün ya da tarih alanlarından biri dolu olmalı.</p>`);}
+  else if(a==='import'){modalData={kind:view};modal('Tabloyu içe aktar',`<div class="import-steps"><span class="active">1. Dosya seç</span><i></i><span>2. Kontrol et</span><i></i><span>3. Aktar</span></div><label class="file-drop">${icon('upload',40)}<b>Excel veya CSV dosyanızı seçin</b><span>.xlsx, .csv · en fazla 8 MB · 10.000 satır</span><input id="table-upload" type="file" accept=".xlsx,.csv" hidden></label><p class="field-help">${view==='classrooms'?'Hem okulunuzun haftalık derslik matrisi (ALAN, SINIF, PAZARTESİ…CUMA / 1…10) hem de satır tabanlı şablon doğrudan tanınır.':'Hem tarihli nöbet matrisi (TARİH, GÜN, görev yerleri…) hem de satır tabanlı şablon doğrudan tanınır.'}</p>`);}
   else if(a==='confirm-import'){
    const {kind,result}=modalData,mode=modalRoot.querySelector('[name="import-mode"]').value,rows=mode==='replace'?result.rows:[...state[kind],...result.rows];const check=dataValidation(rows,kind);
    if(check.errors.length){toast(check.errors[0].message+' Var olan kayıtlarla çakışıyor olabilir.',true);return;}
-   snapshot();state[kind]=rows;closeModal();changed();toast(`${result.rows.length} kayıt taslağa aktarıldı. TV’ye yansıtmak için yayınlayın.`);
+   snapshot();state[kind]=rows;filterDate='';filterPeriod='';closeModal();changed();
+   const maxP=kind==='classrooms'?Math.max(0,...rows.map(r=>Number(r.ders)||0)):0;
+   if(kind==='classrooms'&&maxP>state.settings.periods.length){
+    toast(`${result.rows.length} kayıt aktarıldı. Tabloda ${maxP}. derse kadar kayıt var; Ayarlar’dan ${maxP} ders saatini seçmeyi unutmayın.`);
+   }else{
+    toast(`${result.rows.length} kayıt taslağa aktarıldı. TV’ye yansıtmak için yayınlayın.`);
+   }
   }else if(a==='add-announcement')announcementModal();else if(a==='edit-announcement')announcementModal(el.dataset.id);
   else if(a==='delete-announcement'){snapshot();state.announcements=state.announcements.filter(a=>a.id!==el.dataset.id);changed();}
   else if(a==='delete-media'){
@@ -457,6 +540,52 @@ document.addEventListener('click',async e=>{
    applyThemeColor(color);
   }
   else if(a==='open-wizard'){syncSettingsFormToDraft();wizard=createWizardState({existingState:state,addresses:serverStatus?.addresses||[],port:serverStatus?.port||location.port});renderWizard(true);}
+  else if(a==='dismiss-update-banner'){updateBannerDismissed=true;refreshUpdateUI();}
+  else if(a==='check-update'){
+   if(updateBusy||api.demo)return;
+   updateBusy=true;refreshUpdateUI();
+   try{
+    updateInfo=await api.updateCheck();
+    updateBannerDismissed=false;
+    toast(updateInfo.updateAvailable?`Yeni güncelleme bulundu (${updateInfo.remoteShort}).`:updateInfo.error?updateInfo.error:'Yazılımınız güncel.',!!updateInfo.error);
+   }finally{updateBusy=false;refreshUpdateUI();}
+  }
+  else if(a==='prompt-update'){
+   if(!updateInfo?.updateAvailable||updateBusy||api.demo)return;
+   modal('Yazılım güncellemesini onayla',`<div class="update-confirm-box"><p><b>${esc(updateInfo.repo)}</b> (${esc(updateInfo.branch)}) kaynağındaki <b>${esc(updateInfo.remoteShort)}</b> sürümü yüklenecek.</p><p class="update-confirm-msg">${esc(updateInfo.remoteMessage||'')}</p><div class="info-box">${icon('check',18)}<p>Okul verileriniz (<code>data/</code> klasöründeki pano düzeni, derslik/nöbet kayıtları, duyurular, medya dosyaları ve yönetici şifresi) korunur. Güncelleme tamamlanınca sunucu otomatik yeniden başlatılır.</p></div></div>`,button('close-modal','Vazgeç','','btn-white')+button('apply-update','Evet, güncelle ve yeniden başlat','upload','btn-primary'));
+  }
+  else if(a==='apply-update'){
+   if(updateBusy||api.demo)return;
+   updateBusy=true;
+   modal('Yazılım güncelleniyor',`<div class="update-progress">${icon('clock',28)}<div><h3 id="update-progress-title">Güncelleme indiriliyor ve doğrulanıyor…</h3><p id="update-progress-note">Lütfen bu pencereyi kapatmayın. Pano verileriniz korunur.</p></div></div>`,'',false,true);
+   try{
+    const res=await api.updateApply(updateInfo?.remoteCommit||'');
+    const titleEl=document.querySelector('#update-progress-title');
+    const noteEl=document.querySelector('#update-progress-note');
+    if(titleEl)titleEl.textContent='Güncelleme tamamlandı!';
+    if(noteEl)noteEl.textContent='Sunucu yeniden başlatılıyor, sayfa birkaç saniye içinde otomatik yenilenecek…';
+    let sawDrop=false;
+    for(let attempt=0;attempt<45;attempt++){
+     await new Promise(r=>setTimeout(r,1500));
+     try{
+      const ping=await fetch('/api/status',{cache:'no-store',credentials:'same-origin'});
+      if(ping.ok){
+       const info=await ping.json();
+       if((info.bootId&&res.bootId&&info.bootId!==res.bootId)||sawDrop){
+        modalLocked=false;location.reload();return;
+       }
+      }
+     }catch{sawDrop=true;}
+    }
+    modalLocked=false;
+    modal('Yeniden başlatma bekleniyor',`<p class="confirm-text">Güncelleme uygulandı ancak sunucu henüz yanıt vermedi. Sayfayı elle yenileyebilirsiniz.</p>`,button('close-modal','Kapat','','btn-white')+button('reload-page','Sayfayı yenile','arrow','btn-primary'));
+   }catch(err){
+    updateBusy=false;modalLocked=false;
+    modal('Güncelleme tamamlanamadı',`<div class="update-error-note">${icon('alert',18)}<span>${esc(err.message)}</span></div><p class="field-help">Mevcut sürümünüz ve okul verileriniz korundu.</p>`,button('close-modal','Kapat','','btn-white'));
+    loadUpdateStatus();
+   }
+  }
+  else if(a==='reload-page'){location.reload();}
   else if(a==='export')download('okulpano-yedek-'+dateKey()+'.json',JSON.stringify({format:'okulpano',version:1,state},null,2));
   else if(a==='apply-restore'){snapshot();state=withPages(modalData.state);closeModal();selected=null;clearItemDraft();changed();toast('Yedek taslağa geri yüklendi.');}
   else if(a==='change-password')modal('Yönetici şifresi',`<form id="password-form">${field('Mevcut şifre',input('current','','password','required autocomplete="current-password"'))}${field('Yeni şifre',input('password','','password','required minlength="6" autocomplete="new-password"'))}${field('Yeni şifre (tekrar)',input('confirm','','password','required minlength="6" autocomplete="new-password"'))}<button class="btn btn-primary full" type="submit">Şifreyi değiştir</button></form>`);
@@ -538,6 +667,7 @@ async function finishWizard(){
    if(/^\/setup\/?$/.test(location.pathname))history.replaceState(null,'','/admin');
    state=loaded;lastPublished=state.publishedAt;view='designer';selected=null;clearItemDraft();history=[];future=[];
    renderApp();toast('Kurulum tamamlandı! Okul panonuz hazır.');
+   loadUpdateStatus();
   }else{
    snapshot();
    let uploadedLogo=null;
@@ -658,11 +788,14 @@ document.addEventListener('change',async e=>{
   }else if(el.id==='board-page'){pageId=el.value;selected=null;clearItemDraft();renderApp();}
   else if(el.matches('[data-media-select]')){const w=state.widgets.find(w=>w.id===selected);if(!w)return;snapshot();w.media=el.checked?(w.type==='slideshow'?[...w.media,el.dataset.mediaSelect]:[el.dataset.mediaSelect]):w.media.filter(id=>id!==el.dataset.mediaSelect);changed();}
   else if(el.id==='weekend-day'&&el.value){filterDay=el.value;filterDate='';renderApp();}
+  else if(el.id==='saved-date'){filterDate=el.value;renderApp();}
+  else if(el.id==='filter-period'){filterPeriod=el.value;renderApp();}
   else if(el.id==='filter-date'){filterDate=el.value;renderApp();}
   else if(el.id==='table-upload'&&el.files[0]){
    const kind=modalData.kind,file=el.files[0];modal('Tablo okunuyor',`<div class="empty-state">${icon('clock',32)}<p>Dosya kontrol ediliyor…</p></div>`);
    const result=await api.import(file,kind);modalData={kind,result};
-   modal('Yükleme önizlemesi',`<div class="import-summary"><span class="${result.errors.length?'warn':'success'}">${icon(result.errors.length?'alert':'check',26)}</span><div><h3>${result.rows.length} geçerli kayıt bulundu</h3><p>${esc(file.name)} · ${result.errors.length} hata</p></div></div>${result.errors.length?`<div class="import-errors">${result.errors.slice(0,20).map(er=>`<p><b>Satır ${er.row}:</b> ${esc(er.message)}</p>`).join('')}</div><p class="field-help">Hatalı dosyalar kısmen aktarılmaz. Tüm hataları düzeltip tekrar yükleyin.</p>`:`<div class="import-preview"><table><thead><tr>${(kind==='classrooms'?['Sınıf','Ders','Derslik','Gün / tarih']:['Öğretmen','Yer','Gün / tarih']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${result.rows.slice(0,6).map(r=>`<tr>${kind==='classrooms'?`<td>${esc(r.sinif)}</td><td>${r.ders}</td><td>${esc(r.derslik)}</td>`:`<td>${esc(r.ad)}</td><td>${esc(r.yer)}</td>`}<td>${esc(r.tarih||r.gun)}</td></tr>`).join('')}</tbody></table></div>${field('Aktarma yöntemi',select('import-mode','append',[['append','Var olan kayıtlara ekle'],['replace','Bu tablodaki tüm kayıtların yerine koy']]))}`}`,button('close-modal','Vazgeç','','btn-white')+button('confirm-import','Taslağa aktar','check','btn-primary',result.errors.length||!result.rows.length?'disabled':''),true);
+   const fmtTag=result.format==='duty_matrix'?'<span class="format-pill">Tarihli nöbet matrisi algılandı</span>':result.format==='classroom_grid'?'<span class="format-pill">Haftalık derslik matrisi algılandı</span>':'';
+   modal('Yükleme önizlemesi',`<div class="import-summary"><span class="${result.errors.length?'warn':'success'}">${icon(result.errors.length?'alert':'check',26)}</span><div><h3>${result.rows.length} geçerli kayıt bulundu</h3><p>${esc(file.name)} · ${result.errors.length} hata</p>${fmtTag}</div></div>${result.errors.length?`<div class="import-errors">${result.errors.slice(0,20).map(er=>`<p><b>Satır ${er.row}:</b> ${esc(er.message)}</p>`).join('')}</div><p class="field-help">Hatalı dosyalar kısmen aktarılmaz. Tüm hataları düzeltip tekrar yükleyin.</p>`:`<div class="import-preview"><table><thead><tr>${(kind==='classrooms'?['Sınıf','Ders','Derslik','Alan','Gün / tarih']:['Öğretmen','Yer','Gün / tarih']).map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${result.rows.slice(0,8).map(r=>`<tr>${kind==='classrooms'?`<td>${esc(r.sinif)}</td><td>${r.ders}</td><td>${esc(r.derslik)}</td><td>${esc(r.ogretmen||'—')}</td>`:`<td>${esc(r.ad)}</td><td>${esc(r.yer)}</td>`}<td>${esc(r.tarih||r.gun)}</td></tr>`).join('')}</tbody></table></div>${field('Aktarma yöntemi',select('import-mode','replace',[['replace','Bu tablodaki tüm kayıtların yerine koy (önerilen)'],['append','Var olan kayıtlara ekle']]))}`}`,button('close-modal','Vazgeç','','btn-white')+button('confirm-import','Taslağa aktar','check','btn-primary',result.errors.length||!result.rows.length?'disabled':''),true);
   }else if(el.id==='media-upload'){await uploadFiles(el.files);el.value='';}
   else if(el.id==='logo-upload'&&el.files[0]){
    const file=el.files[0];
@@ -828,6 +961,12 @@ document.addEventListener('submit',async e=>{
    state.settings.periods=periods;
    for(const w of state.widgets)if(Number(w.period)>periods.length)w.period=0;
    changed();toast('Pano ayarları taslağa kaydedildi.');
+  }else if(form.id==='update-config-form'){
+   const btn=form.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
+   updateInfo=await api.updateConfig(data.repo,data.branch);
+   updateBannerDismissed=false;
+   refreshUpdateUI();
+   toast('Güncelleme kaynağı kaydedildi. Güncellemeleri denetleyebilirsiniz.');
   }else if(form.id==='password-form'){
    if(data.password!==data.confirm)throw new Error('Yeni şifreler eşleşmiyor.');
    await api.request('password',{current:data.current,password:data.password});closeModal();toast('Şifre güncellendi. Diğer oturumlar kapatıldı.');
@@ -934,6 +1073,10 @@ async function refreshDisplay(){
    displayUnconfigured=false;delete app.dataset.waitKey;
    document.body.className='display-mode';app.innerHTML='';
   }
+  if(response.bootId){
+   if(displayBootId&&response.bootId!==displayBootId){location.reload();return;}
+   displayBootId=response.bootId;
+  }
   if(response.state&&(!displayState||response.revision!==displayRevision||response.state.publishedAt!==displayState.publishedAt||displayDay!==dateKey())){
    displayState=withPages(response.state);
    applyThemeColor(displayState.settings.accent);
@@ -981,7 +1124,7 @@ async function boot(){
   }
   if(!status.authenticated){authScreen(status);return;}
   if(/^\/setup\/?$/.test(location.pathname))history.replaceState(null,'','/admin');
-  state=withPages(await api.load());lastPublished=state.publishedAt;renderApp();
+  state=withPages(await api.load());lastPublished=state.publishedAt;renderApp();loadUpdateStatus();
  }catch(e){app.innerHTML=`<div class="boot"><h2>Sunucuya ulaşılamadı.</h2><p>${esc(e.message)}</p><a class="btn btn-primary" href="/">Tekrar dene</a></div>`;}
 }
 boot();

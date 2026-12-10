@@ -59,6 +59,13 @@ class Store:
             row = db.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()
             return row[0] if row else default
 
+    def set(self, key, value):
+        with self.connection() as db:
+            db.execute(
+                'INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                (key, str(value)),
+            )
+
     def configured(self):
         return bool(self.get('password'))
 

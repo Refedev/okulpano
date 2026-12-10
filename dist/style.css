@@ -296,3 +296,7 @@ input[type=checkbox]{accent-color:var(--accent-btn,#247b64)}
 .board[data-theme=dark] .board-footer{border-top-color:var(--accent-dark-border,#35553d)}
 .board-status{box-shadow:0 2px 10px #09271a12}
 .widget-heading{letter-spacing:-.1px}
+.schedule-layout .room-number.room-long{font-size:17px;max-width:60%;white-space:normal;line-height:1.15;padding:6px 10px}
+.short-widget .schedule-layout .room-number.room-long{font-size:14px;white-space:nowrap}
+.duty-row.duty-manager{background:var(--accent-tint,#eef5ef);border-radius:10px;padding:6px 10px;margin:0 -10px}
+.board[data-theme=dark] .duty-row.duty-manager{background:var(--accent-dark-card-2,#2c4c37)}

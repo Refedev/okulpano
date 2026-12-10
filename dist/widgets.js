@@ -1,5 +1,6 @@
 import {quarterPage} from './rotation.js';
 import {findWidgetType,dateKey,dayName,timeText,dateText,now,themeStyle} from './defaults.js';
+import {isSharedRoom} from './import.js';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={moon:'M21 12.8A9 9 0 0 1 11.2 3a9 9 0 1 0 9.8 9.8z',minus:'M5 12h14',up:'M6 15l6-6 6 6',left:'M15 6l-6 6 6 6',move:'M12 3v18 M3 12h18 M9 6l3-3 3 3 M9 18l3 3 3-3 M6 9l-3 3 3 3 M18 9l3 3-3 3',grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',monitor:'M3 4h18v13H3z M8 21h8 M12 17v4',table:'M3 4h18v16H3z M3 10h18 M9 4v16',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M13 7a4 4 0 1 1-8 0a4 4 0 0 1 8 0',megaphone:'M3 10v4h4l12 5V5L7 10H3 M7 14l2 7h4l-2-5 M22 9v6',clock:'M12 8v5l3 2 M22 12a10 10 0 1 1-20 0a10 10 0 0 1 20 0',calendar:'M3 5h18v16H3z M16 3v4 M8 3v4 M3 11h18 M8 15h1 M15 15h1',timer:'M9 2h6 M12 8v5l3 2 M18 5l2-2 M21 13a9 9 0 1 1-18 0a9 9 0 0 1 18 0',quote:'M4 6h6v8H6c0 3-2 4-3 4 M14 6h6v8h-4c0 3-2 4-3 4',text:'M4 5h16 M12 5v15 M8 20h8',image:'M3 3h18v18H3z M3 16l5-5 6 6 4-4 3 3 M16 7h.01',images:'M7 3h14v14H7z M3 7v14h14 M7 14l4-4 6 7',play:'M9 5l11 7-11 7z',book:'M12 5c-3-3-7-2-10-1v15c3-1 7-2 10 1 3-3 7-2 10-1V4c-3-1-7-2-10 1z M12 5v15',utensils:'M4 3v7a3 3 0 0 0 6 0V3 M7 3v19 M20 22V3c-5 2-5 10 0 10',gift:'M3 9h18v4H3z M5 13v8h14v-8 M12 9v12 M12 9C4 10 4 1 8 3l4 6c8 1 8-8 4-6z',award:'M9 15l-2 7 5-3 5 3-2-7 M19 8A7 7 0 1 1 5 8a7 7 0 0 1 14 0',sparkles:'M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z',pin:'M16 3l5 5-5 2-2 6-3-3-7 7 M11 13l-3-3 6-2z',hash:'M5 9h14 M4 15h14 M11 3l-4 18 M17 3l-4 18',sun:'M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5 M17 12a5 5 0 1 1-10 0a5 5 0 0 1 10 0',cloud:'M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z',rain:'M16 13v4 M8 13v4 M12 15v4 M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25',snow:'M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25 M8 16h.01 M8 20h.01 M12 18h.01 M12 22h.01 M16 16h.01 M16 20h.01',wind:'M9.59 4.59A2 2 0 1 1 11 8H2 M12.59 19.41A2 2 0 1 0 14 16H2 M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2',storm:'M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9 M13 11l-4 6h6l-4 6',hand:'M8 13V5a2 2 0 0 1 4 0v7-8a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v8c0 5-3 7-7 7-2 0-4-1-5-3l-5-6c-2-3 2-4 5 0',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8',check:'M5 12l4 4L19 6',phone:'M5 3h4l2 5-3 2c2 3 3 4 6 6l2-3 5 2v4c-1 5-20-12-16-16',alert:'M12 3L2 21h20z M12 9v5 M12 18h.01',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',plus:'M12 5v14 M5 12h14',chevron:'M9 5l7 7-7 7',down:'M6 9l6 6 6-6',arrow:'M5 12h14 M13 6l6 6-6 6',external:'M14 3h7v7 M21 3L10 14 M10 3H3v18h18v-7',undo:'M9 4L4 9l5 5 M4 9h10a6 6 0 0 1 0 12',redo:'M15 4l5 5-5 5 M20 9H10a6 6 0 0 0 0 12',settings:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8 M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z',upload:'M12 16V3 M7 8l5-5 5 5 M3 15v6h18v-6',download:'M12 3v13 M7 11l5 5 5-5 M3 16v5h18v-5',search:'M21 21l-6-6 M17 10a7 7 0 1 1-14 0a7 7 0 0 1 14 0',close:'M6 6l12 12 M6 18L18 6',trash:'M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7',copy:'M8 8h13v13H8z M16 8V3H3v13h5',expand:'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',save:'M3 3h15l3 3v15H3z M7 3v6h10V3 M7 21v-8h10v8',logout:'M10 3H3v18h7 M8 12h13 M16 7l5 5-5 5',help:'M9 8a3 3 0 1 1 4 3c-1 0-1 2-1 3 M12 18h.01 M22 12a10 10 0 1 1-20 0a10 10 0 0 1 20 0',grip:'M8 5h.01 M16 5h.01 M8 12h.01 M16 12h.01 M8 19h.01 M16 19h.01',layers:'M12 3L2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',edit:'M16 3l5 5-13 13H3v-5z M14 5l5 5',wifi:'M3 8a15 15 0 0 1 18 0 M6 12a10 10 0 0 1 12 0 M9 16a5 5 0 0 1 6 0 M12 20h.01',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',eyeOff:'M3 3l18 18 M10.6 10.6a3 3 0 0 0 4.2 4.2 M9.9 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-4.1 5.1 M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',circle:'M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0'};
 export function icon(name,size=20){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.grid}"/></svg>`;}
@@ -81,14 +82,14 @@ function renderScheduleGrid(w,state,period,metrics,rotation,emptyMsg){
  const layout=scheduleLayout(w,state,metrics);
  const smooth=w.scroll==='smooth';
  const capacity=layout.rowsPerColumn*layout.columns;
- const rowMarkup=r=>`<div class="schedule-row" data-classroom="${esc(r.sinif)}"><div><b>${esc(r.sinif)}</b><small title="${esc(r.ogretmen||'')}">${esc(r.ogretmen||'')}</small></div><span class="room-number">${esc(r.derslik)}</span></div>`;
+ const rowMarkup=r=>{const rm=String(r.derslik||'');const long=rm.length>8;return `<div class="schedule-row" data-classroom="${esc(r.sinif)}"><div><b>${esc(r.sinif)}</b><small title="${esc(r.ogretmen||'')}">${esc(r.ogretmen||'')}</small></div><span class="${long?'room-number room-long':'room-number'}"${long?` title="${esc(rm)}"`:''}>${esc(r.derslik)}</span></div>`;};
  if(smooth&&rows.length>capacity){
   const columns=Math.min(layout.columns,Math.max(1,rows.length));
   const visualRows=Math.ceil(rows.length/columns);
   const labels=Array.from({length:columns},()=>'<div class="schedule-labels"><span>SINIF</span><span>DERSLİK</span></div>').join('');
   return `<div class="schedule-layout" data-columns="${columns}" style="--schedule-columns:${columns}"><div class="schedule-meta"><b>${period}. Ders</b><span>${esc(state.settings.periods[period-1]?.join(' – ')||'')}</span></div><div class="schedule-labels-grid">${labels}</div>${vscrollWrap(rows.map(rowMarkup).join(''),visualRows,w.interval,'schedule-rows-grid')}</div>`;
  }
- const limit=smooth?Math.max(1,rows.length):rotation?Math.min(5,layout.limit):layout.limit;
+ const limit=smooth?Math.max(1,rows.length):layout.limit;
  const page=smooth?0:listPage(rows.length,limit,rotation,w);
  const slice=smooth?rows:rows.slice(page*limit,page*limit+limit);
  const columns=Math.min(layout.columns,Math.max(1,slice.length));
@@ -135,13 +136,19 @@ export function widgetContent(w,state,metrics,rotation){
    ?empty('Bugün için sonraki ders kalmadı.')
    :renderScheduleGrid(w,state,targetPeriod,metrics,rotation,'Sonraki ders için kayıt yok.');
  } else if(renderer==='free_rooms'){
-  const allRooms=Array.from(new Set((state.classrooms||[]).map(r=>String(r.derslik||'').trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}));
+  const allRooms=Array.from(new Set((state.classrooms||[]).map(r=>String(r.derslik||'').trim()).filter(room=>room&&!isSharedRoom(room)&&!room.includes('/')))).sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}));
   if(!allRooms.length){
    body=empty('Önce derslik planına kayıt ekleyin.');
   }else{
    const st=lessonStatus(state);
    const period=Number(w.period)||st.period||st.next||1;
-   const busy=new Set(todayRows(state.classrooms||[]).filter(r=>Number(r.ders)===period).map(r=>String(r.derslik||'').trim()));
+   const busy=new Set();
+   for(const r of todayRows(state.classrooms||[]).filter(r=>Number(r.ders)===period)){
+    const rm=String(r.derslik||'').trim();
+    if(!rm||isSharedRoom(rm))continue;
+    busy.add(rm);
+    if(rm.includes('/'))for(const part of rm.split('/'))if(part.trim())busy.add(part.trim());
+   }
    const free=allRooms.filter(room=>!busy.has(room));
    const cols=metrics?.width>=520?4:metrics?.width>=340?3:2;
    const rowCap=metrics?.height?Math.max(2,Math.floor((metrics.height-86)/68)):3;
@@ -192,8 +199,14 @@ export function widgetContent(w,state,metrics,rotation){
   const st=lessonStatus(state),ps=state.settings.periods||[];
   const period=st.period||st.next||1;
   const todayClass=todayRows(state.classrooms||[]).filter(r=>Number(r.ders)===period);
-  const allRooms=new Set((state.classrooms||[]).map(r=>String(r.derslik||'').trim()).filter(Boolean));
-  const busyRooms=new Set(todayClass.map(r=>String(r.derslik||'').trim()).filter(Boolean));
+  const allRooms=new Set((state.classrooms||[]).map(r=>String(r.derslik||'').trim()).filter(room=>room&&!isSharedRoom(room)&&!room.includes('/')));
+  const busyRooms=new Set();
+  for(const r of todayClass){
+   const rm=String(r.derslik||'').trim();
+   if(!rm||isSharedRoom(rm))continue;
+   busyRooms.add(rm);
+   if(rm.includes('/'))for(const part of rm.split('/'))if(part.trim())busyRooms.add(part.trim());
+  }
   const freeCount=Math.max(0,allRooms.size-busyRooms.size);
   const dutyCount=todayRows(state.duty||[]).length;
   const annCount=(state.announcements||[]).filter(a=>(!a.date||a.date<=dateKey())&&(!a.end||a.end>=dateKey())).length;
@@ -208,12 +221,13 @@ export function widgetContent(w,state,metrics,rotation){
   const rowSpace=portrait?124:80;
   const capacity=Math.max(1,height===undefined?w.h:Math.floor(height/rowSpace));
   const smooth=w.scroll==='smooth';
-  const initials=name=>String(name||'').trim().split(/\s+/).filter(Boolean).map(s=>s[0]).slice(0,2).join('').toLocaleUpperCase('tr')||'?';
-  const rowMarkup=(r,i)=>`<div class="duty-row"><span class="avatar av-${i%3}">${esc(initials(r.ad))}</span><div><b>${esc(r.ad)}</b><span>${esc(r.yer)}</span></div></div>`;
+  const initials=name=>{const parts=String(name||'').trim().split(/[\s.]+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:(parts[0]?.[0]||'?')).toLocaleUpperCase('tr');};
+  const isManagerPlace=yer=>/idareci|mudur/.test(String(yer||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+  const rowMarkup=(r,i)=>`<div class="duty-row ${isManagerPlace(r.yer)?'duty-manager':''}"><span class="avatar av-${i%3}">${esc(initials(r.ad))}</span><div><b>${esc(r.ad)}</b><span>${esc(r.yer)}</span></div></div>`;
   if(smooth&&rows.length>capacity){
    body=vscrollWrap(rows.map(rowMarkup).join(''),rows.length,w.interval,'duty-list');
   }else{
-   const limit=smooth?Math.max(1,rows.length):Math.max(1,Math.min(Number(w.limit)||4,capacity,rotation?5:Infinity));
+   const limit=smooth?Math.max(1,rows.length):Math.max(1,Math.min(Number(w.limit)||4,capacity));
    const page=smooth?0:listPage(rows.length,limit,rotation,w);
    const slice=smooth?rows:rows.slice(page*limit,page*limit+limit);
    body=`<div class="duty-list">${slice.map(rowMarkup).join('')||empty('Bugün için nöbet kaydı yok.')}</div>`;
@@ -274,7 +288,7 @@ export function widgetContent(w,state,metrics,rotation){
   }else if(smooth&&entries.length>capacity){
    body=vscrollWrap(entries.map(rowMarkup).join(''),entries.length,w.interval,'timeline-group');
   }else{
-   const limit=smooth?entries.length:Math.max(1,Math.min(capacity,rotation?5:Infinity));
+   const limit=smooth?entries.length:Math.max(1,capacity);
    const page=smooth?0:listPage(entries.length,limit,rotation,w);
    const slice=smooth?entries:entries.slice(page*limit,page*limit+limit);
    body=`<div class="timeline-list">${slice.map(rowMarkup).join('')}${!smooth&&entries.length>limit?`<div class="widget-page">${page+1} / ${Math.ceil(entries.length/limit)}</div>`:''}</div>`;
@@ -296,9 +310,11 @@ export function widgetContent(w,state,metrics,rotation){
   if(!items.length){
    body=empty('Yemek listesi ekleyin.');
   }else{
+   const limit=smooth?items.length:Math.max(1,capacity);
+   const page=smooth?0:listPage(items.length,limit,rotation,w);
    const listHTML=smooth&&items.length>capacity
     ?vscrollWrap(items.map(rowMarkup).join(''),items.length,w.interval,'menu-group')
-    :`<div class="menu-list">${(smooth?items:items.slice(listPage(items.length,Math.max(1,Math.min(capacity,rotation?5:Infinity)),rotation,w)*Math.max(1,Math.min(capacity,rotation?5:Infinity)),(listPage(items.length,Math.max(1,Math.min(capacity,rotation?5:Infinity)),rotation,w)+1)*Math.max(1,Math.min(capacity,rotation?5:Infinity)))).map(rowMarkup).join('')}</div>`;
+    :`<div class="menu-list">${(smooth?items:items.slice(page*limit,page*limit+limit)).map(rowMarkup).join('')}</div>`;
    body=`<div class="menu-wrap">${w.subtitle?`<div class="menu-sub">${esc(w.subtitle)}</div>`:''}${listHTML}${totalKcal?`<div class="menu-total"><span>Toplam enerji</span><b>${totalKcal} kcal</b></div>`:''}</div>`;
   }
  } else if(renderer==='birthday'){
@@ -340,7 +356,7 @@ export function widgetContent(w,state,metrics,rotation){
    if(smooth&&showRows.length>capacity){
     body=`<div class="bday-wrap"><div class="bday-banner ${mode==='upcoming'?'is-upcoming':''}">${icon('gift',20)}<span>${esc(banner)}</span></div>${vscrollWrap(showRows.map(rowMarkup).join(''),showRows.length,w.interval,'bday-list')}</div>`;
    }else{
-    const limit=smooth?showRows.length:Math.max(1,Math.min(capacity,rotation?5:Infinity));
+    const limit=smooth?showRows.length:Math.max(1,capacity);
     const page=smooth?0:listPage(showRows.length,limit,rotation,w);
     const slice=smooth?showRows:showRows.slice(page*limit,page*limit+limit);
     body=`<div class="bday-wrap"><div class="bday-banner ${mode==='upcoming'?'is-upcoming':''}">${icon('gift',20)}<span>${esc(banner)}</span></div><div class="bday-list">${slice.map(rowMarkup).join('')}</div></div>`;
@@ -359,7 +375,7 @@ export function widgetContent(w,state,metrics,rotation){
   }else if(smooth&&rows.length>capacity){
    body=`<div class="kv-wrap">${vscrollWrap(rows.map(rowMarkup).join(''),rows.length,w.interval,'kv-group')}${w.subtitle?`<div class="kv-note">${esc(w.subtitle)}</div>`:''}</div>`;
   }else{
-   const limit=smooth?rows.length:Math.max(1,Math.min(capacity,rotation?5:Infinity));
+   const limit=smooth?rows.length:Math.max(1,capacity);
    const page=smooth?0:listPage(rows.length,limit,rotation,w);
    const slice=smooth?rows:rows.slice(page*limit,page*limit+limit);
    body=`<div class="kv-wrap"><div class="kv-list">${slice.map(rowMarkup).join('')}</div>${w.subtitle?`<div class="kv-note">${esc(w.subtitle)}</div>`:''}</div>`;
@@ -391,7 +407,7 @@ export function widgetContent(w,state,metrics,rotation){
   }else if(smooth&&rows.length>capacity){
    body=vscrollWrap(rows.map((r,i)=>rowMarkup(r,i)).join(''),rows.length,w.interval,'bar-list');
   }else{
-   const limit=smooth?rows.length:Math.max(1,Math.min(capacity,rotation?5:Infinity));
+   const limit=smooth?rows.length:Math.max(1,capacity);
    const page=smooth?0:listPage(rows.length,limit,rotation,w);
    const slice=smooth?rows:rows.slice(page*limit,page*limit+limit);
    body=`<div class="bar-list">${slice.map((r,i)=>rowMarkup(r,page*limit+i)).join('')}</div>`;
@@ -434,7 +450,7 @@ export function widgetContent(w,state,metrics,rotation){
   }else if(smooth&&items.length>capacity){
    body=vscrollWrap(items.map((raw,i)=>rowMarkup(raw,i)).join(''),items.length,w.interval,'generic-list');
   }else{
-   const limit=smooth?items.length:Math.max(1,Math.min(capacity,rotation?5:Infinity));
+   const limit=smooth?items.length:Math.max(1,capacity);
    const page=smooth?0:listPage(items.length,limit,rotation,w);
    const slice=smooth?items:items.slice(page*limit,page*limit+limit);
    body=`<div class="generic-list">${slice.map((raw,i)=>rowMarkup(raw,page*limit+i)).join('')}</div>`;

@@ -4,21 +4,34 @@ import csv
 import http.client
 import io
 import json
+import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
+import urllib.error
 import zipfile
 from pathlib import Path
 
 from importers import import_table, read_csv, read_xlsx, validate_records
 from server import ROOT, Server, media_type, validate_state
 from storage import Conflict, Store
+from updater import Updater, parse_github_repo, validate_branch
+
+
+def _xlsx_col(col):
+    out = ''
+    n = col + 1
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        out = chr(65 + rem) + out
+    return out
 
 
 def xlsx(rows):
     def cell(col, row, value):
         from xml.sax.saxutils import escape
-        return f'<c r="{chr(65+col)}{row}" t="inlineStr"><is><t>{escape(str(value))}</t></is></c>'
+        return f'<c r="{_xlsx_col(col)}{row}" t="inlineStr"><is><t>{escape(str(value))}</t></is></c>'
     data = io.BytesIO()
     with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Plan" sheetId="1" r:id="rId1"/></sheets></workbook>')
@@ -105,6 +118,87 @@ class ImportTests(unittest.TestCase):
         self.assertFalse(result['errors'])
         self.assertEqual(result['rows'][0]['ad'], 'Ali')
         self.assertEqual(result['rows'][0]['yer'], 'Kat 1')
+
+    def test_semicolon_csv_with_title_row_without_delimiters(self):
+        csv_bytes = 'OKUL NÖBET LİSTESİ\ntarih;gun;BAHÇE;KAT 1\n2026-12-09;ÇARŞAMBA;E.NURCAN;Ö.EROL\n'.encode('utf-8')
+        result = import_table(csv_bytes, 'nobet.csv', 'duty')
+        self.assertFalse(result['errors'])
+        self.assertEqual(result['format'], 'duty_matrix')
+        self.assertEqual(len(result['rows']), 2)
+
+    def test_real_duty_matrix_csv_and_xlsx(self):
+        raw_duty = (
+            'KADRİ ŞAMAN MTSO MTAL 30 KASIM - 31 ARALIK 2026 TARİHLERİ NÖBET LİSTESİ,,,,,,,,,,,\n'
+            'TARİH,GÜN , BAHÇE(DOĞU),ÖN BAHÇE,BAHÇE(BATI),,BODRUM KAT,ZEMİN KAT (DOĞU),ZEMİN KAT (BATI),1.KAT,2.KAT,NÖBETÇİ İDARECİ\n'
+            '2026-11-30,PAZARTESİ,E.NURCAN ,S.KALKAN , C.B.KESKİN ,E.TURAN ,Y.DUYAROĞLU, F.ÜNSAL ,D.KURT M.BOLACALI,Y. CENGİZ , U.DELİKURT ,T.ALAKOÇ\n'
+            '2026-12-01,SALI,İ.AYDIN ,E.YILMAZ,F.GÜMÜŞ AYDINOĞLU,V.AKTAŞ, B.ÖZTÜRK, R.B. BOLAT,Ö.C. AYDOĞDU , S. GÜLTEKİN A.Z.BÜYÜKTAŞ,İ.MERGAN R.BARUT,Ö.YÜCEL\n'
+            'TARİH,GÜN , BAHÇE(DOĞU),ÖN BAHÇE-GİRİŞ,BAHÇE(BATI),,BODRUM KAT,ZEMİN KAT (DOĞU),ZEMİN KAT (BATI),1.KAT,2.KAT,NÖBETÇİ İDARECİ\n'
+            '2026-12-21,PAZARTESİ, M.BOLACALI,Y. CENGİZ , U.DELİKURT ,E.NURCAN ,S.KALKAN , C.B.KESKİN ,D.KURT E.TURAN ,Y.DUYAROĞLU,  F.ÜNSAL ,T.ALAKOÇ\n'
+            '2026-12-29,SALI,İ.MERGAN     Ö.C. AYDOĞDU ,  S. GÜLTEKİN , A.Z.BÜYÜKTAŞ ,R.BARUT,İ.AYDIN ,E.YILMAZ,F.GÜMÜŞ AYDINOĞLU,V.AKTAŞ B.ÖZTÜRK ,   İ.MERGAN      R.B. BOLAT  ,Ö.YÜCEL\n'
+            '2027-01-01,CUMA,1 OCAK YILBAŞI TATİLİ,,,,,,,,,\n'
+        )
+        matrix = list(csv.reader(io.StringIO(raw_duty)))
+        for name, data in [('nobet.csv', raw_duty.encode('utf-8')), ('nobet.xlsx', xlsx(matrix))]:
+            res = import_table(data, name, 'duty')
+            self.assertEqual(res['format'], 'duty_matrix')
+            self.assertFalse(res['errors'], res['errors'])
+            validate_records(res['rows'], 'duty')
+            nov30 = [r for r in res['rows'] if r['tarih'] == '2026-11-30']
+            # 11 teachers on 2026-11-30 (D.KURT and M.BOLACALI split from one cell; E.TURAN in merged BAHÇE(BATI))
+            self.assertEqual(len(nov30), 11)
+            self.assertTrue(any(r['ad'] == 'E.TURAN' and r['yer'] == 'BAHÇE(BATI)' for r in nov30))
+            self.assertTrue(any(r['ad'] == 'D.KURT' and r['yer'] == 'ZEMİN KAT (BATI)' for r in nov30))
+            self.assertTrue(any(r['ad'] == 'M.BOLACALI' and r['yer'] == 'ZEMİN KAT (BATI)' for r in nov30))
+            self.assertTrue(any(r['ad'] == 'F.GÜMÜŞ AYDINOĞLU' for r in res['rows']))
+            dec21 = [r for r in res['rows'] if r['tarih'] == '2026-12-21']
+            self.assertTrue(any(r['ad'] == 'Y. CENGİZ' and r['yer'] == 'ÖN BAHÇE-GİRİŞ' for r in dec21))
+            jan1 = [r for r in res['rows'] if r['tarih'] == '2027-01-01']
+            self.assertEqual(len(jan1), 1)
+            self.assertEqual(jan1[0]['yer'], 'Resmi Tatil')
+
+    def test_real_classroom_grid_csv_xlsx_and_shared_room_collision(self):
+        raw_grid = (
+            'ALAN,SINIF,PAZARTESİ,,,,,,,,,,SALI,,,,,,,,,,ÇARŞAMBA,,,,,,,,,,PERŞEMBE,,,,,,,,,,CUMA,,,,,,,,,,,,,,\n'
+            ',,1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10,,,,,\n'
+            'BİLİŞİM,9-B,Atölye ,,,,,,,,,,D-17,,,,,,,,,,D-1 ,,,,,,,,,,Atölye,,,,D-1 ,,,,,,D-1,,,,,,,,,,,"15,16 BİYOM",17.18,BİLİŞİM,\n'
+            ',10-B,D10,,,,,,,,,,D-10,,,,,,,,,,Atölye,,,,,,,,,,Atölye,,,,D-10,,,,,,D-11,,,,,,,,,,,"1,2,3,4",5,"6,7 GIDA",\n'
+            ',12-B,D3,,,,,,,,,,D-3,,,,Atölye,,,,,,İŞLETMELERDE MESLEKİ EĞİTİM,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n'
+            ',12-F,İŞLETMELERDE MESLEKİ EĞİTİM,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,D-10,,,,Atölye,,,,,,D-12,,,,,,,,,,,,,,\n'
+            'BİYOMEDİKAL,AT9-A,Atölye-D17,,,,,D17,,,,,D-4,,,,,,,,,,D-18,,,,,Atölye-D15,,,,,D-17,,,,,,,,,,D-15,,,Atöl- D15,,,D-15,,,,,,,,\n'
+            ',11-C,D-12,,,,,,Atölye,,,,D12,,,,,,,,,,D - 3  /  D - 12,,,,,,D-12,,,,D-2,,,Atöl.- D16,,,D-16,,,,Atölye - D17,,,,D-17,,,,,,,,,,\n'
+            'GIDA,9-D,D-6,,,,,,,,,,D-7,,,,,Atölye-D7,,,,,D-7,,,,,,,,,,D-7,,,,,,,,,,Atölye - D7,,,,,,,,,,,,,,\n'
+            'ELEKTRİK,12-E,D-1,,,,,,,,,,Atölye sınıfı,,,,Atölye,,,,,,İŞLETMELERDE MESLEKİ EĞİTİM,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n'
+            ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,\n'
+            ',,"D17 : 3,4,5",,,,,,,,,,"D3: 5,6,7,8,9,10",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"D2: 5,6",,,,,,,,,,,,,,\n'
+        )
+        matrix = list(csv.reader(io.StringIO(raw_grid)))
+        for name, data in [('derslik.csv', raw_grid.encode('utf-8')), ('derslik.xlsx', xlsx(matrix))]:
+            res = import_table(data, name, 'classrooms')
+            self.assertEqual(res['format'], 'classroom_grid')
+            self.assertFalse(res['errors'], res['errors'])
+            # 8 classes * 5 days * 10 periods = 400 records; footer note rows ignored
+            self.assertEqual(len(res['rows']), 400)
+            validate_records(res['rows'], 'classrooms')
+            # Vertical ALAN carry-down
+            self.assertTrue(all(r['ogretmen'] == 'BİLİŞİM' for r in res['rows'] if r['sinif'] == '10-B'))
+            self.assertTrue(all(r['ogretmen'] == 'BİYOMEDİKAL' for r in res['rows'] if r['sinif'] == '11-C'))
+            # Horizontal multi-day merged İŞLETMELERDE MESLEKİ EĞİTİM on 12-B (Çarşamba..Cuma)
+            b12_fri = [r for r in res['rows'] if r['sinif'] == '12-B' and r['gun'] == 'Cuma']
+            self.assertEqual(len(b12_fri), 10)
+            self.assertTrue(all(r['derslik'] == 'İŞLETMELERDE MESLEKİ EĞİTİM' for r in b12_fri))
+            # D10 normalized to D-10
+            self.assertEqual(next(r['derslik'] for r in res['rows'] if r['sinif'] == '10-B' and r['gun'] == 'Pazartesi' and r['ders'] == 1), 'D-10')
+
+        # Exclusive numbered classroom double-booking MUST still be rejected
+        bad_grid = (
+            'ALAN,SINIF,PAZARTESİ,,,,,,,,,,SALI,,,,,,,,,,\n'
+            ',,1,2,3,4,5,6,7,8,9,10,1,2,3,4,5,6,7,8,9,10\n'
+            'GIDA,9-D,D-7,,,,,,,,,,D-7,,,,,,,,,,\n'
+            ',10-D,D-7,,,,,,,,,,D-6,,,,,,,,,,\n'
+        )
+        bad_res = import_table(bad_grid.encode('utf-8'), 'cakisma.csv', 'classrooms')
+        self.assertTrue(bad_res['errors'])
+        self.assertIn('iki sınıfa', bad_res['errors'][0]['message'])
 
 
 class SystemTests(unittest.TestCase):
@@ -371,6 +465,329 @@ class SystemTests(unittest.TestCase):
         s['widgets'][0]['scroll'] = 'bounce'
         with self.assertRaisesRegex(ValueError, 'kaydırma'):
             validate_state(s)
+
+    def test_update_endpoints_require_auth_csrf_and_explicit_confirm(self):
+        code, _, _ = self.request('/api/update/status')
+        self.assertEqual(code, 401)
+
+        with tempfile.TemporaryDirectory() as app_tmp:
+            app_root = Path(app_tmp)
+            (app_root / 'dist').mkdir()
+            (app_root / 'server.py').write_text('# old server\n', encoding='utf-8')
+            (app_root / 'storage.py').write_text('# old storage\n', encoding='utf-8')
+            (app_root / 'importers.py').write_text('# old importers\n', encoding='utf-8')
+            (app_root / 'updater.py').write_text('# old updater\n', encoding='utf-8')
+            (app_root / 'dist' / 'index.html').write_text('<!doctype html>', encoding='utf-8')
+            (app_root / 'dist' / 'app.js').write_text('console.log(1);', encoding='utf-8')
+            (app_root / 'package.json').write_text('{"version":"1.0.0"}', encoding='utf-8')
+
+            sha_new = 'a' * 40
+            archive = _make_release_zip('Refedev-okulpano-' + sha_new[:7], {
+                'server.py': '# new server\n',
+                'storage.py': '# new storage\n',
+                'importers.py': '# new importers\n',
+                'updater.py': '# new updater\n',
+                'dist/index.html': '<!doctype html>',
+                'dist/app.js': 'console.log(2);',
+                'package.json': '{"version":"1.1.0"}',
+            })
+
+            def fake_opener(req, timeout=10):
+                url = req.full_url
+                if url.endswith('/commits/main'):
+                    return _FakeHTTPResponse({'sha': sha_new, 'commit': {'message': 'Yeni sürüm 1.1', 'committer': {'date': '2026-12-07T18:00:00Z'}, 'author': {'name': 'Tester'}}, 'html_url': f'https://github.com/Refedev/okulpano/commit/{sha_new}'}, {'ETag': '"v1"'})
+                if url.startswith('https://codeload.github.com/'):
+                    return _FakeHTTPResponse(archive)
+                raise AssertionError(f'Beklenmeyen URL: {url}')
+
+            self.server.updater = Updater(app_root, self.store, opener=fake_opener)
+            restarted = []
+            self.server.request_restart = lambda delay=0.4: restarted.append(True)
+
+            self.login()
+            code, st, _ = self.request('/api/update/status')
+            self.assertEqual(code, 200)
+            self.assertEqual(st['bootId'], self.server.boot_id)
+
+            code, chk, _ = self.request('/api/update/check', {})
+            self.assertEqual(code, 200)
+            self.assertTrue(chk['updateAvailable'])
+            self.assertEqual(chk['remoteShort'], sha_new[:7])
+
+            code, bad_cfg, _ = self.request('/api/update/config', {'repo': 'https://evil.com/a/b', 'branch': 'main'})
+            self.assertEqual(code, 400)
+            self.assertIn('GitHub', bad_cfg['error'])
+
+            code, cfg_ok, _ = self.request('/api/update/config', {'repo': 'https://github.com/Refedev/okulpano.git', 'branch': 'main'})
+            self.assertEqual(code, 200)
+            self.assertEqual(cfg_ok['repo'], 'Refedev/okulpano')
+
+            # Applying without explicit confirm=True must fail and never restart
+            code, no_confirm, _ = self.request('/api/update/apply', {'confirm': False, 'target': sha_new})
+            self.assertEqual(code, 400)
+            self.assertFalse(restarted)
+
+            code, applied, _ = self.request('/api/update/apply', {'confirm': True, 'target': sha_new})
+            self.assertEqual(code, 200)
+            self.assertTrue(applied['ok'])
+            self.assertTrue(applied['restarting'])
+            self.assertEqual(restarted, [True])
+            self.assertEqual((app_root / 'dist' / 'app.js').read_text(encoding='utf-8'), 'console.log(2);')
+
+
+class _FakeHTTPResponse:
+    def __init__(self, payload, headers=None, status=200):
+        self._raw = payload if isinstance(payload, (bytes, bytearray)) else json.dumps(payload).encode('utf-8')
+        self.headers = headers or {}
+        self.status = status
+
+    def read(self, n=-1):
+        return self._raw if n is None or n < 0 else self._raw[:n]
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def _make_release_zip(top_dir, files):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for rel, content in files.items():
+            zf.writestr(f'{top_dir}/{rel}', content)
+    return buf.getvalue()
+
+
+class UpdateTests(unittest.TestCase):
+    def _make_app_dir(self, tmp_path):
+        app_root = tmp_path / 'app'
+        (app_root / 'dist').mkdir(parents=True)
+        (app_root / 'data' / 'media').mkdir(parents=True)
+        (app_root / 'server.py').write_text('X = 1\n', encoding='utf-8')
+        (app_root / 'storage.py').write_text('Y = 1\n', encoding='utf-8')
+        (app_root / 'importers.py').write_text('Z = 1\n', encoding='utf-8')
+        (app_root / 'updater.py').write_text('U = 1\n', encoding='utf-8')
+        (app_root / 'dist' / 'index.html').write_text('<html>old</html>', encoding='utf-8')
+        (app_root / 'dist' / 'app.js').write_text('console.log("old");', encoding='utf-8')
+        (app_root / 'package.json').write_text('{"version":"1.0.0"}', encoding='utf-8')
+        (app_root / 'data' / 'media' / 'keep.png').write_bytes(b'KEEPPNG')
+        return app_root
+
+    def test_check_detects_available_update_and_etag_304(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_root = self._make_app_dir(Path(tmp))
+            store = Store(app_root / 'data', ROOT / 'seed.json')
+            cur_sha = '1111111111111111111111111111111111111111'
+            rem_sha = '2222222222222222222222222222222222222222'
+            store.set('installed_commit', cur_sha)
+            calls = []
+
+            def opener(req, timeout=10):
+                calls.append((req.full_url, req.headers.get('If-none-match', '')))
+                if '/commits/' in req.full_url:
+                    if req.headers.get('If-none-match') == '"tag-1"':
+                        raise urllib.error.HTTPError(req.full_url, 304, 'Not Modified', {}, None)
+                    return _FakeHTTPResponse({'sha': rem_sha, 'commit': {'message': 'Hata düzeltmeleri\nDetaylar', 'committer': {'date': '2026-12-07T18:00:00Z'}, 'author': {'name': 'Efe'}}, 'html_url': f'https://github.com/Refedev/okulpano/commit/{rem_sha}'}, {'ETag': '"tag-1"'})
+                if '/compare/' in req.full_url:
+                    return _FakeHTTPResponse({
+                        'status': 'ahead',
+                        'ahead_by': 2,
+                        'html_url': f'https://github.com/Refedev/okulpano/compare/{cur_sha}...{rem_sha}',
+                        'commits': [
+                            {'sha': 'aaaaaaa' * 5 + 'aaaaa', 'commit': {'message': 'İlk değişiklik', 'committer': {'date': '2026-12-07T17:00:00Z'}}},
+                            {'sha': rem_sha, 'commit': {'message': 'Hata düzeltmeleri', 'committer': {'date': '2026-12-07T18:00:00Z'}}},
+                        ],
+                    })
+                raise AssertionError(req.full_url)
+
+            upd = Updater(app_root, store, opener=opener)
+            st1 = upd.check()
+            self.assertTrue(st1['updateAvailable'])
+            self.assertEqual(st1['state'], 'available')
+            self.assertEqual(st1['aheadBy'], 2)
+            self.assertEqual(len(st1['commits']), 2)
+            self.assertEqual(st1['remoteShort'], '2222222')
+
+            st2 = upd.check()
+            self.assertEqual(calls[2][1], '"tag-1"')
+            self.assertTrue(st2['updateAvailable'])
+            self.assertEqual(st2['remoteShort'], '2222222')
+
+    def test_check_marks_up_to_date_when_local_matches_or_is_ahead(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_root = self._make_app_dir(Path(tmp))
+            store = Store(app_root / 'data', ROOT / 'seed.json')
+            cur_sha = '3333333333333333333333333333333333333333'
+            rem_sha = '4444444444444444444444444444444444444444'
+            store.set('installed_commit', cur_sha)
+
+            def opener_same(req, timeout=10):
+                return _FakeHTTPResponse({'sha': cur_sha, 'commit': {'message': 'Aynı', 'committer': {'date': '2026-12-07T18:00:00Z'}}})
+
+            upd = Updater(app_root, store, opener=opener_same)
+            st = upd.check()
+            self.assertFalse(st['updateAvailable'])
+            self.assertEqual(st['state'], 'up_to_date')
+
+            def opener_behind(req, timeout=10):
+                if '/compare/' in req.full_url:
+                    return _FakeHTTPResponse({'status': 'behind', 'ahead_by': 0, 'commits': []})
+                return _FakeHTTPResponse({'sha': rem_sha, 'commit': {'message': 'Eski uzak', 'committer': {'date': '2026-12-07T18:00:00Z'}}})
+
+            upd2 = Updater(app_root, store, opener=opener_behind)
+            st2 = upd2.check()
+            self.assertFalse(st2['updateAvailable'])
+            self.assertEqual(st2['state'], 'up_to_date')
+
+    def test_check_handles_offline_without_raising(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_root = self._make_app_dir(Path(tmp))
+            store = Store(app_root / 'data', ROOT / 'seed.json')
+
+            def opener_offline(req, timeout=10):
+                raise urllib.error.URLError('network unreachable')
+
+            upd = Updater(app_root, store, opener=opener_offline)
+            st = upd.check(background=True)
+            self.assertEqual(st['state'], 'offline')
+            self.assertIn('İnternet', st['error'])
+            self.assertFalse(st['updateAvailable'])
+
+    def test_config_validates_github_repo_and_branch(self):
+        self.assertEqual(parse_github_repo('https://github.com/Refedev/okulpano.git'), 'Refedev/okulpano')
+        self.assertEqual(parse_github_repo('git@github.com:Refedev/okulpano.git'), 'Refedev/okulpano')
+        self.assertEqual(validate_branch('main'), 'main')
+        for bad in ('', 'https://gitlab.com/a/b', 'onlyone', '../evil'):
+            with self.assertRaises(ValueError):
+                parse_github_repo(bad)
+        for bad_br in ('', 'a..b', '/main', 'main/'):
+            with self.assertRaises(ValueError):
+                validate_branch(bad_br)
+
+    def test_apply_zipball_updates_files_preserves_data_and_rejects_broken_python(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app_root = self._make_app_dir(Path(tmp))
+            store = Store(app_root / 'data', ROOT / 'seed.json')
+            good_sha = '5555555555555555555555555555555555555555'
+            bad_sha = '6666666666666666666666666666666666666666'
+
+            good_zip = _make_release_zip('Refedev-okulpano-' + good_sha[:7], {
+                'server.py': 'X = 2\n',
+                'storage.py': 'Y = 2\n',
+                'importers.py': 'Z = 2\n',
+                'updater.py': 'U = 2\n',
+                'dist/index.html': '<html>new</html>',
+                'dist/app.js': 'console.log("new");',
+                'package.json': '{"version":"1.2.0"}',
+                'data/okulpano.sqlite3': 'SHOULD_NOT_OVERWRITE',
+                'data/media/keep.png': 'SHOULD_NOT_OVERWRITE',
+            })
+            broken_py_zip = _make_release_zip('Refedev-okulpano-' + bad_sha[:7], {
+                'server.py': 'def broken(:\n',
+                'storage.py': 'Y = 3\n',
+                'importers.py': 'Z = 3\n',
+                'updater.py': 'U = 3\n',
+                'dist/index.html': '<html>bad</html>',
+                'dist/app.js': 'console.log("bad");',
+            })
+            traversal_zip = _make_release_zip('Refedev-okulpano-bad', {
+                '../escape.txt': 'evil',
+                'server.py': 'X = 9\n',
+                'storage.py': 'Y = 9\n',
+                'importers.py': 'Z = 9\n',
+                'updater.py': 'U = 9\n',
+                'dist/index.html': '<html>bad</html>',
+                'dist/app.js': 'console.log("bad");',
+            })
+
+            blobs = {good_sha: good_zip, bad_sha: broken_py_zip, '7777777': traversal_zip}
+            restarted = []
+
+            upd = Updater(app_root, store, opener=lambda req, timeout=10: _FakeHTTPResponse(blobs[req.full_url.rsplit('/', 1)[-1]]))
+
+            # Broken syntax archive must fail BEFORE touching existing files
+            with self.assertRaisesRegex(RuntimeError, 'Python'):
+                upd.apply(target_sha=bad_sha, on_before_restart=lambda: restarted.append(True))
+            self.assertEqual((app_root / 'server.py').read_text(encoding='utf-8'), 'X = 1\n')
+            self.assertFalse(restarted)
+
+            # Path traversal entry must fail cleanly
+            with self.assertRaisesRegex(RuntimeError, 'yol'):
+                upd.apply(target_sha='7777777', on_before_restart=lambda: restarted.append(True))
+            self.assertFalse(restarted)
+
+            # Good archive updates code/dist while leaving data/ intact
+            res = upd.apply(target_sha=good_sha, on_before_restart=lambda: restarted.append(True))
+            self.assertTrue(res['ok'])
+            self.assertEqual(restarted, [True])
+            self.assertEqual((app_root / 'server.py').read_text(encoding='utf-8'), 'X = 2\n')
+            self.assertEqual((app_root / 'dist' / 'app.js').read_text(encoding='utf-8'), 'console.log("new");')
+            self.assertEqual((app_root / 'data' / 'media' / 'keep.png').read_bytes(), b'KEEPPNG')
+            self.assertTrue(store.state()['state']['settings']['school'])
+            self.assertEqual(upd.current_commit(), good_sha)
+            self.assertFalse(res['status']['updateAvailable'])
+
+    @unittest.skipUnless(shutil.which('git'), 'git gerektirir')
+    def test_apply_git_fast_forward_and_dirty_tree_protection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            bare = base / 'origin.git'
+            seed = base / 'seed'
+            work = base / 'clone'
+
+            def git_run(cwd, *args):
+                res = subprocess.run(
+                    ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com', *args],
+                    cwd=str(cwd), capture_output=True, text=True, check=True,
+                )
+                return res.stdout.strip()
+
+            subprocess.run(['git', 'init', '--bare', '-b', 'main', str(bare)], check=True, capture_output=True)
+            subprocess.run(['git', 'clone', str(bare), str(seed)], check=True, capture_output=True)
+            (seed / 'dist').mkdir()
+            for name, content in {
+                'server.py': 'V = 1\n',
+                'storage.py': 'S = 1\n',
+                'importers.py': 'I = 1\n',
+                'updater.py': 'U = 1\n',
+                'dist/index.html': '<html>1</html>',
+                'dist/app.js': 'console.log(1);',
+                'package.json': '{"version":"1.0.0"}',
+            }.items():
+                (seed / name).write_text(content, encoding='utf-8')
+            git_run(seed, 'add', '.')
+            git_run(seed, 'commit', '-m', 'Initial')
+            git_run(seed, 'push', 'origin', 'HEAD:main')
+
+            subprocess.run(['git', 'clone', '-b', 'main', str(bare), str(work)], check=True, capture_output=True)
+            # Point origin at canonical GitHub URL + map it back to local bare repo via git config (offline)
+            git_run(work, 'remote', 'set-url', 'origin', 'https://github.com/Refedev/okulpano.git')
+            git_run(work, 'config', f'url.{bare.as_uri()}.insteadOf', 'https://github.com/Refedev/okulpano.git')
+
+            # Push a new commit from seed
+            (seed / 'server.py').write_text('V = 2\n', encoding='utf-8')
+            git_run(seed, 'add', 'server.py')
+            git_run(seed, 'commit', '-m', 'Second')
+            git_run(seed, 'push', 'origin', 'main')
+            new_sha = git_run(seed, 'rev-parse', 'HEAD')
+
+            store = Store(work / 'data', ROOT / 'seed.json')
+            upd = Updater(work, store)
+            self.assertEqual(upd.detect_mode('Refedev/okulpano'), 'git')
+
+            # Dirty working tree must be rejected safely
+            (work / 'server.py').write_text('V = 999\n', encoding='utf-8')
+            with self.assertRaisesRegex(RuntimeError, 'yerel değişiklik'):
+                upd.apply(target_sha=new_sha)
+            self.assertEqual((work / 'server.py').read_text(encoding='utf-8'), 'V = 999\n')
+
+            # Restore clean state -> fast-forward update succeeds
+            git_run(work, 'checkout', '--', 'server.py')
+            res = upd.apply(target_sha=new_sha)
+            self.assertEqual(res['mode'], 'git')
+            self.assertEqual((work / 'server.py').read_text(encoding='utf-8'), 'V = 2\n')
+            self.assertEqual(upd.current_commit(), new_sha)
 
 
 if __name__ == '__main__':
