@@ -454,6 +454,10 @@
 .update-config-row{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;width:100%}
 .update-confirm-box{display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--accent-ink,#203b31)}
 .update-confirm-msg{padding:10px 12px;border-radius:8px;background:var(--accent-tint,#f3f8f3);border:1px solid var(--accent-border,#dce8dc);font-size:13.5px;font-weight:550}
+.update-force-check{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:8px;background:#fffbf0;border:1px solid #f0d79a;font-size:13px;font-weight:600;color:#784a14;cursor:pointer;user-select:none}
+.update-force-check input{width:16px;height:16px;accent-color:#b45309;flex-shrink:0}
+.update-dirty-note{display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:9px;background:#fffbeb;border:1px solid #f3d58d;color:#855414;font-size:13px;line-height:1.4}
+.update-dirty-note svg{color:#d97706;flex-shrink:0}
 .update-progress{display:flex;align-items:center;gap:14px;padding:8px 4px}
 .update-progress svg{color:var(--accent-btn,#247b64);flex-shrink:0}
 .update-progress h3{font-size:16px;color:var(--accent-ink,#203b31);margin-bottom:4px}

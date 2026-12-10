@@ -593,6 +593,7 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.updater.apply(
                     target_sha=str(body.get('target', '') or '').strip(),
                     on_before_restart=self.server.request_restart,
+                    force=bool(body.get('force', False)),
                 )
                 self.json({**result, 'bootId': self.server.boot_id})
             else:
@@ -670,20 +671,150 @@ class Handler(BaseHTTPRequestHandler):
                 remaining -= len(chunk)
 
 
-def main():
+_ENV_ESCAPES = {'"': '"', '\\': '\\', 'n': '\n', 'r': '\r', 't': '\t'}
+
+
+def _unescape_double_quoted(raw):
+    out = []
+    i = 0
+    while i < len(raw):
+        ch = raw[i]
+        if ch == '\\' and i + 1 < len(raw) and raw[i + 1] in _ENV_ESCAPES:
+            out.append(_ENV_ESCAPES[raw[i + 1]])
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return ''.join(out)
+
+
+def load_env_file(path):
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    values = {}
+    for raw_line in p.read_text(encoding='utf-8-sig').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('export ') and '=' in line[7:]:
+            line = line[7:].lstrip()
+        if '=' not in line:
+            continue
+        key, val = line.split('=', 1)
+        key = key.strip()
+        if not key or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', key):
+            continue
+        val = val.strip()
+        if len(val) >= 2 and val[0] == '"' and val[-1] == '"':
+            val = _unescape_double_quoted(val[1:-1])
+        elif len(val) >= 2 and val[0] == "'" and val[-1] == "'":
+            val = val[1:-1]
+        else:
+            # Strip inline comments only when separated from value by whitespace.
+            val = re.split(r'\s+#', val, maxsplit=1)[0].strip()
+        values[key] = val
+    return values
+
+
+def parse_port(value, default=8080):
+    if value is None or str(value).strip() == '':
+        return default
+    if isinstance(value, bool):
+        raise ValueError(f'Geçersiz port numarası: {value}.')
+    try:
+        port = int(str(value).strip())
+    except ValueError as exc:
+        raise ValueError(f'Geçersiz port numarası: {value}.') from exc
+    if not 1 <= port <= 65535:
+        raise ValueError(f'Port numarası 1–65535 arasında olmalı (girilen: {port}).')
+    return port
+
+
+def parse_bool(value, default=False):
+    if value is None or str(value).strip() == '':
+        return default
+    if isinstance(value, bool):
+        return value
+    norm = str(value).strip().lower()
+    if norm in ('1', 'true', 'yes', 'on'):
+        return True
+    if norm in ('0', 'false', 'no', 'off'):
+        return False
+    raise ValueError(f'Geçersiz mantıksal değer: {value}.')
+
+
+def resolve_server_config(argv=None, root=ROOT, environ=None):
+    base = Path(root)
+    env_map = os.environ if environ is None else environ
     parser = argparse.ArgumentParser(description='OkulPano · Yerel okul panosu')
-    parser.add_argument('--host', default='0.0.0.0',
-                        help='Dinleme adresi. 0.0.0.0 ile yerel ağdaki cihazlar bağlanabilir (varsayılan).')
-    parser.add_argument('--port', type=int, default=8080)
-    parser.add_argument('--data-dir', default=str(ROOT / 'data'))
+    parser.add_argument('--env-file', default=None,
+                        help='Sunucu ayarlarını içeren .env dosya yolu (varsayılan: .env).')
+    parser.add_argument('--host', default=None,
+                        help='Dinleme adresi. 0.0.0.0 ile yerel ağdaki cihazlar bağlanabilir (varsayılan: 0.0.0.0).')
+    parser.add_argument('--port', type=int, default=None,
+                        help='HTTP sunucu portu (varsayılan: 8080).')
+    parser.add_argument('--data-dir', default=None,
+                        help='Veritabanı ve medya klasörü (varsayılan: data).')
     parser.add_argument('--set-password', action='store_true', help='Yönetici şifresini terminalden oluştur / sıfırla')
     parser.add_argument('--reset-setup', action='store_true', help='İlk kurulum sihirbazını yeniden açmak için yönetici şifresini sıfırla')
     parser.add_argument('--reset-data', action='store_true', help='--reset-setup ile birlikte pano verilerini de varsayılana döndürür')
     parser.add_argument('--no-update-check', action='store_true', help='Açılışta otomatik güncelleme denetimini kapatır')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if args.env_file is not None:
+        env_path = Path(args.env_file)
+        if not env_path.is_absolute():
+            env_path = base / env_path
+        if not env_path.is_file():
+            raise SystemExit(f'.env dosyası bulunamadı: {env_path}')
+    else:
+        env_path = base / '.env'
+
+    dotenv = load_env_file(env_path)
+
+    def pick(*keys):
+        for source in (env_map, dotenv):
+            for k in keys:
+                val = source.get(k)
+                if val is not None and str(val).strip() != '':
+                    return str(val).strip()
+        return None
+
+    host = (args.host if args.host is not None else pick('OKULPANO_HOST', 'HOST')) or '0.0.0.0'
+    host = str(host).strip() or '0.0.0.0'
+    port = parse_port(args.port if args.port is not None else pick('OKULPANO_PORT', 'PORT'), default=8080)
+    raw_data_dir = args.data_dir if args.data_dir is not None else (pick('OKULPANO_DATA_DIR', 'DATA_DIR') or 'data')
+    data_path = Path(raw_data_dir)
+    if not data_path.is_absolute():
+        data_path = base / data_path
+    no_update_check = True if args.no_update_check else parse_bool(
+        pick('OKULPANO_NO_UPDATE_CHECK', 'NO_UPDATE_CHECK'), default=False
+    )
+    update_repo = pick('OKULPANO_UPDATE_REPO', 'UPDATE_REPO') or ''
+    update_branch = pick('OKULPANO_UPDATE_BRANCH', 'UPDATE_BRANCH') or ''
+
+    return {
+        'args': args,
+        'host': host,
+        'port': port,
+        'data_dir': str(data_path),
+        'no_update_check': no_update_check,
+        'update_repo': update_repo,
+        'update_branch': update_branch,
+        'env_file': str(env_path),
+    }
+
+
+def main(argv=None):
+    try:
+        cfg = resolve_server_config(argv)
+    except ValueError as exc:
+        raise SystemExit(f'Yapılandırma hatası: {exc}') from exc
+    args = cfg['args']
     if args.reset_data and not args.reset_setup:
         raise SystemExit('--reset-data yalnızca --reset-setup ile birlikte kullanılabilir.')
-    store = Store(args.data_dir, ROOT / 'seed.json')
+    store = Store(cfg['data_dir'], ROOT / 'seed.json')
     if args.reset_setup:
         store.reset_setup(reset_data=args.reset_data, seed_path=ROOT / 'seed.json')
         if args.reset_data:
@@ -698,18 +829,27 @@ def main():
         store.set_password(password)
         print('Yönetici şifresi kaydedildi. Tüm eski oturumlar kapatıldı.')
         return
-    server = Server((args.host, args.port), store)
-    print(f'OkulPano hazır. Yönetim: http://localhost:{args.port}/admin · TV: /display', flush=True)
-    if args.host == '0.0.0.0':
+    try:
+        updater = Updater(
+            ROOT, store,
+            default_repo=cfg['update_repo'] or None,
+            default_branch=cfg['update_branch'] or None,
+        )
+    except ValueError as exc:
+        raise SystemExit(f'Yapılandırma hatası: {exc}') from exc
+    server = Server((cfg['host'], cfg['port']), store, updater=updater)
+    port = cfg['port']
+    print(f'OkulPano hazır. Yönetim: http://localhost:{port}/admin · TV: /display', flush=True)
+    if cfg['host'] == '0.0.0.0':
         ips = local_ipv4_addresses()
         if ips:
             for ip in ips:
-                print(f'Yerel ağ erişimi: http://{ip}:{args.port}/admin · TV: http://{ip}:{args.port}/display', flush=True)
+                print(f'Yerel ağ erişimi: http://{ip}:{port}/admin · TV: http://{ip}:{port}/display', flush=True)
         else:
-            print(f'Ağdan erişim açık. http://PI_IP_ADRESI:{args.port}/admin veya /display', flush=True)
+            print(f'Ağdan erişim açık. http://PI_IP_ADRESI:{port}/admin veya /display', flush=True)
     if not store.configured():
         print('İlk kurulum sihirbazı için tarayıcıdan /admin adresini açın.', flush=True)
-    if not args.no_update_check:
+    if not cfg['no_update_check']:
         def _startup_update_check():
             time.sleep(2)
             try:

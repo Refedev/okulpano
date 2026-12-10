@@ -62,8 +62,8 @@ export class API {
   if(this.demo)throw new Error('Demo modunda güncelleme kaynağı değiştirilemez.');
   return this.request('update/config',{repo,branch});
  }
- async updateApply(target=''){
+ async updateApply(target='',force=false){
   if(this.demo)throw new Error('Demo modunda güncelleme yüklenemez.');
-  return this.request('update/apply',{confirm:true,target});
+  return this.request('update/apply',{confirm:true,target,force:Boolean(force)});
  }
 }

@@ -14,6 +14,17 @@ fi
 python3 -c 'import sys; assert sys.version_info >= (3,10), "Python 3.10+ gerekli"'
 mkdir -p "$pano_root/data/media"
 chmod 700 "$pano_root/data"
+if [[ ! -f "$pano_root/.env" && -f "$pano_root/.env.example" ]]; then
+    cp "$pano_root/.env.example" "$pano_root/.env"
+    chmod 600 "$pano_root/.env"
+fi
+pano_port="$(python3 - "$pano_root" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+from server import resolve_server_config
+print(resolve_server_config([], root=sys.argv[1])['port'])
+PY
+)"
 configured="$(python3 - "$pano_root" <<'PY'
 import pathlib
 import sqlite3
@@ -39,7 +50,7 @@ After=network.target
 Type=simple
 User=$pano_user
 WorkingDirectory="$pano_root"
-ExecStart=/usr/bin/python3 "$pano_root/server.py" --host 0.0.0.0 --port 8080 --data-dir "$pano_root/data"
+ExecStart=/usr/bin/python3 "$pano_root/server.py"
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
@@ -55,9 +66,9 @@ UNIT
 sudo install -m 644 "$pano_unit" /etc/systemd/system/okulpano.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now okulpano.service
-echo 'Sunucu hazır. Yönetim: http://localhost:8080/admin'
+echo "Sunucu hazır. Yönetim: http://localhost:${pano_port}/admin"
 if [[ "$configured" == "0" ]]; then
-    echo 'İlk kurulum sihirbazı için tarayıcıdan http://localhost:8080/admin veya http://PI_IP_ADRESI:8080/admin adresini açın.'
+    echo "İlk kurulum sihirbazı için tarayıcıdan http://localhost:${pano_port}/admin veya http://PI_IP_ADRESI:${pano_port}/admin adresini açın."
     echo '(İsteğe bağlı: terminalden şifre oluşturmak için python3 server.py --set-password kullanabilirsiniz.)'
 fi
 echo 'Kiosk kurulumu için README.md içindeki labwc adımını uygulayın.'

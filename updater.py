@@ -19,7 +19,7 @@ DEFAULT_BRANCH = 'main'
 REPO_RE = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z')
 BRANCH_RE = re.compile(r'^[A-Za-z0-9_./-]{1,120}\Z')
 SHA_RE = re.compile(r'^[0-9a-fA-F]{7,40}\Z')
-SKIP_TOP_NAMES = {'.git', 'data', '__pycache__', '.venv', 'venv', 'node_modules'}
+SKIP_TOP_NAMES = {'.git', 'data', '.env', '__pycache__', '.venv', 'venv', 'node_modules'}
 REQUIRED_FILES = (
     'server.py',
     'storage.py',
@@ -152,11 +152,13 @@ def verify_python_syntax(directory):
 
 
 class Updater:
-    def __init__(self, root, store, opener=None, timeout=10):
+    def __init__(self, root, store, opener=None, timeout=10, default_repo=None, default_branch=None):
         self.root = Path(root).resolve()
         self.store = store
         self.opener = opener or urllib.request.urlopen
         self.timeout = timeout
+        self._default_repo = parse_github_repo(default_repo) if default_repo else ''
+        self._default_branch = validate_branch(default_branch) if default_branch else ''
         self._lock = threading.Lock()
         self._etag = ''
         self._etag_key = ('', '')
@@ -218,8 +220,8 @@ class Updater:
             except (json.JSONDecodeError, ValueError):
                 pass
         return {
-            'repo': detect_git_origin_repo(self.root) or DEFAULT_REPO,
-            'branch': DEFAULT_BRANCH,
+            'repo': self._default_repo or detect_git_origin_repo(self.root) or DEFAULT_REPO,
+            'branch': self._default_branch or DEFAULT_BRANCH,
         }
 
     def set_config(self, repo, branch):
@@ -277,6 +279,7 @@ class Updater:
             'checkedAt': st['checkedAt'],
             'error': st['error'],
             'writable': self.is_writable(),
+            'dirty': self.has_local_changes(),
             'mode': self.detect_mode(cfg['repo']),
             'lastAppliedAt': self.store.get('update_applied_at') or '',
         }
@@ -427,25 +430,70 @@ class Updater:
             timeout=60,
         )
 
-    def _apply_git(self, branch, target_sha):
+    def _protected_git_excludes(self):
+        excludes = ['data', 'data/', '.env', '__pycache__', '__pycache__/', '.venv', '.venv/', 'venv', 'venv/', 'node_modules', 'node_modules/']
+        try:
+            store_dir = Path(self.store.directory).resolve()
+            if store_dir != self.root and store_dir.is_relative_to(self.root):
+                rel = store_dir.relative_to(self.root).as_posix().strip('/')
+                if rel:
+                    for item in (rel, f'{rel}/'):
+                        if item not in excludes:
+                            excludes.append(item)
+        except Exception:
+            pass
+        return excludes
+
+    def _dirty_paths(self):
         st = self._git('status', '--porcelain')
         if st.returncode != 0:
             raise RuntimeError('Git depo durumu okunamadı.')
-        dirty_lines = [
-            line for line in st.stdout.splitlines()
-            if line[3:].strip().strip('"') not in ('data', 'data/', '__pycache__', '__pycache__/')
-            and not line[3:].strip().strip('"').startswith(('data/', '__pycache__/'))
-        ]
-        if dirty_lines:
-            raise RuntimeError('Klasörde kaydedilmemiş yerel değişiklikler var. Güncellemeden önce temizleyin veya yedeğinizi alın.')
+        protected_bases = {ex.rstrip('/') for ex in self._protected_git_excludes()}
+        dirty = []
+        for line in st.stdout.splitlines():
+            if len(line) < 4:
+                continue
+            raw = line[3:]
+            candidates = [p.strip().strip('"') for p in raw.split(' -> ', 1)] if ' -> ' in raw else [raw.strip().strip('"')]
+            if any(p for p in candidates if p and not any(p == base or p.startswith(base + '/') for base in protected_bases)):
+                dirty.append(candidates[-1])
+        return dirty
+
+    def has_local_changes(self):
+        cfg = self.get_config()
+        if self.detect_mode(cfg['repo']) != 'git':
+            return False
+        try:
+            return bool(self._dirty_paths())
+        except Exception:
+            return False
+
+    def _apply_git(self, branch, target_sha, force=False):
+        if not force and self._dirty_paths():
+            raise RuntimeError('Klasörde kaydedilmemiş yerel değişiklikler var. Güncellemeden önce temizleyin veya "Zorla güncelle" seçeneğini kullanın.')
         prev_sha = read_git_head(self.root)
         fetch = self._git('fetch', '--quiet', 'origin', branch)
         if fetch.returncode != 0:
             detail = (fetch.stderr or fetch.stdout or '').strip()
             raise RuntimeError('GitHub’dan yeni sürüm çekilemedi.' + (f' ({detail[:140]})' if detail else ''))
-        merge = self._git('merge', '--ff-only', target_sha)
-        if merge.returncode != 0:
-            raise RuntimeError('Git geçmişi doğrudan güncellenemedi (fast-forward değil). Güncellemeyi elle kontrol edin.')
+        if force:
+            chk = self._git('rev-parse', '--verify', f'{target_sha}^{{commit}}')
+            reset_target = target_sha if chk.returncode == 0 else 'FETCH_HEAD'
+            clean_args = ['clean', '-fd']
+            for ex in self._protected_git_excludes():
+                clean_args.extend(['-e', ex])
+            clean_res = self._git(*clean_args)
+            if clean_res.returncode != 0:
+                detail = (clean_res.stderr or clean_res.stdout or '').strip()
+                raise RuntimeError('Yerel fazla dosyalar temizlenemedi.' + (f' ({detail[:140]})' if detail else ''))
+            reset_res = self._git('reset', '--hard', reset_target)
+            if reset_res.returncode != 0:
+                detail = (reset_res.stderr or reset_res.stdout or '').strip()
+                raise RuntimeError('Zorla güncelleme uygulanamadı.' + (f' ({detail[:140]})' if detail else ''))
+        else:
+            merge = self._git('merge', '--ff-only', target_sha)
+            if merge.returncode != 0:
+                raise RuntimeError('Git geçmişi doğrudan güncellenemedi (fast-forward değil). "Zorla güncelle" seçeneğini kullanabilirsiniz.')
         try:
             for req_rel in REQUIRED_FILES:
                 if not (self.root / req_rel).is_file():
@@ -534,7 +582,8 @@ class Updater:
 
         return target_sha
 
-    def apply(self, target_sha='', on_before_restart=None):
+    def apply(self, target_sha='', on_before_restart=None, force=False):
+        force = bool(force)
         with self._lock:
             if self._state.get('state') in ('applying', 'restarting'):
                 raise UpdateBusy('Güncelleme zaten devam ediyor.')
@@ -548,7 +597,7 @@ class Updater:
                 raise RuntimeError('Uygulama klasörüne yazma izni yok. Raspberry Pi’de bash deploy/install.sh komutunu tekrar çalıştırın.')
 
             sha = str(target_sha or '').strip().lower()
-            if not sha:
+            if not sha and not force:
                 sha = cached_sha
             if not sha:
                 code, data, _ = self._fetch_json(f"https://api.github.com/repos/{cfg['repo']}/commits/{cfg['branch']}")
@@ -558,11 +607,11 @@ class Updater:
                 raise ValueError('Geçerli bir hedef sürüm bulunamadı. Önce güncellemeleri denetleyin.')
 
             cur = self.current_commit()
-            if cur and (cur == sha or cur.startswith(sha) or sha.startswith(cur)):
+            if not force and cur and (cur == sha or cur.startswith(sha) or sha.startswith(cur)):
                 raise ValueError('Yazılım zaten bu sürümde güncel.')
 
             mode = self.detect_mode(cfg['repo'])
-            installed_sha = self._apply_git(cfg['branch'], sha) if mode == 'git' else self._apply_zip(cfg['repo'], sha)
+            installed_sha = self._apply_git(cfg['branch'], sha, force=force) if mode == 'git' else self._apply_zip(cfg['repo'], sha)
 
             now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
             self.store.set('installed_commit', installed_sha)
@@ -588,6 +637,7 @@ class Updater:
             return {
                 'ok': True,
                 'restarting': True,
+                'forced': force,
                 'commit': installed_sha[:7],
                 'mode': mode,
                 'status': self.status(),

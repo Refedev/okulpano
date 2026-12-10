@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 
 from importers import import_table, read_csv, read_xlsx, validate_records
-from server import ROOT, Server, media_type, validate_state
+from server import ROOT, Server, load_env_file, media_type, parse_bool, parse_port, resolve_server_config, validate_state
 from storage import Conflict, Store
 from updater import Updater, parse_github_repo, validate_branch
 
@@ -522,8 +522,8 @@ class SystemTests(unittest.TestCase):
             self.assertEqual(code, 200)
             self.assertEqual(cfg_ok['repo'], 'Refedev/okulpano')
 
-            # Applying without explicit confirm=True must fail and never restart
-            code, no_confirm, _ = self.request('/api/update/apply', {'confirm': False, 'target': sha_new})
+            # Applying without explicit confirm=True must fail and never restart (even when force=True)
+            code, no_confirm, _ = self.request('/api/update/apply', {'confirm': False, 'force': True, 'target': sha_new})
             self.assertEqual(code, 400)
             self.assertFalse(restarted)
 
@@ -531,8 +531,19 @@ class SystemTests(unittest.TestCase):
             self.assertEqual(code, 200)
             self.assertTrue(applied['ok'])
             self.assertTrue(applied['restarting'])
+            self.assertFalse(applied['forced'])
             self.assertEqual(restarted, [True])
             self.assertEqual((app_root / 'dist' / 'app.js').read_text(encoding='utf-8'), 'console.log(2);')
+
+            # Local edit on the same commit can be overwritten via confirm=True, force=True while preserving .env
+            (app_root / '.env').write_text('PORT=9090\n', encoding='utf-8')
+            (app_root / 'dist' / 'app.js').write_text('console.log(999);', encoding='utf-8')
+            self.server.updater._state['state'] = 'up_to_date'
+            code, forced, _ = self.request('/api/update/apply', {'confirm': True, 'force': True})
+            self.assertEqual(code, 200)
+            self.assertTrue(forced['forced'])
+            self.assertEqual((app_root / 'dist' / 'app.js').read_text(encoding='utf-8'), 'console.log(2);')
+            self.assertEqual((app_root / '.env').read_text(encoding='utf-8'), 'PORT=9090\n')
 
 
 class _FakeHTTPResponse:
@@ -680,9 +691,11 @@ class UpdateTests(unittest.TestCase):
                 'dist/index.html': '<html>new</html>',
                 'dist/app.js': 'console.log("new");',
                 'package.json': '{"version":"1.2.0"}',
+                '.env': 'PORT=9999\n',
                 'data/okulpano.sqlite3': 'SHOULD_NOT_OVERWRITE',
                 'data/media/keep.png': 'SHOULD_NOT_OVERWRITE',
             })
+            (app_root / '.env').write_text('PORT=8181\n', encoding='utf-8')
             broken_py_zip = _make_release_zip('Refedev-okulpano-' + bad_sha[:7], {
                 'server.py': 'def broken(:\n',
                 'storage.py': 'Y = 3\n',
@@ -724,9 +737,22 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual((app_root / 'server.py').read_text(encoding='utf-8'), 'X = 2\n')
             self.assertEqual((app_root / 'dist' / 'app.js').read_text(encoding='utf-8'), 'console.log("new");')
             self.assertEqual((app_root / 'data' / 'media' / 'keep.png').read_bytes(), b'KEEPPNG')
+            self.assertEqual((app_root / '.env').read_text(encoding='utf-8'), 'PORT=8181\n')
             self.assertTrue(store.state()['state']['settings']['school'])
             self.assertEqual(upd.current_commit(), good_sha)
             self.assertFalse(res['status']['updateAvailable'])
+
+            # Same commit without force is rejected; with force=True overwrites local edit while keeping .env and data/
+            (app_root / 'server.py').write_text('X = 999\n', encoding='utf-8')
+            upd._state['state'] = 'up_to_date'
+            with self.assertRaisesRegex(ValueError, 'güncel'):
+                upd.apply(target_sha=good_sha, force=False)
+            upd._state['state'] = 'up_to_date'
+            res_force = upd.apply(target_sha=good_sha, force=True, on_before_restart=lambda: restarted.append(True))
+            self.assertTrue(res_force['forced'])
+            self.assertEqual((app_root / 'server.py').read_text(encoding='utf-8'), 'X = 2\n')
+            self.assertEqual((app_root / '.env').read_text(encoding='utf-8'), 'PORT=8181\n')
+            self.assertEqual((app_root / 'data' / 'media' / 'keep.png').read_bytes(), b'KEEPPNG')
 
     @unittest.skipUnless(shutil.which('git'), 'git gerektirir')
     def test_apply_git_fast_forward_and_dirty_tree_protection(self):
@@ -773,21 +799,120 @@ class UpdateTests(unittest.TestCase):
             new_sha = git_run(seed, 'rev-parse', 'HEAD')
 
             store = Store(work / 'data', ROOT / 'seed.json')
+            (work / '.env').write_text('PORT=8888\n', encoding='utf-8')
+            (work / 'data' / 'keep.txt').write_text('DATA_OK', encoding='utf-8')
             upd = Updater(work, store)
             self.assertEqual(upd.detect_mode('Refedev/okulpano'), 'git')
+            # .env and data/ alone must not mark the working tree dirty
+            self.assertFalse(upd.status()['dirty'])
 
-            # Dirty working tree must be rejected safely
+            # Dirty working tree must be rejected safely on normal update
             (work / 'server.py').write_text('V = 999\n', encoding='utf-8')
+            self.assertTrue(upd.status()['dirty'])
             with self.assertRaisesRegex(RuntimeError, 'yerel değişiklik'):
                 upd.apply(target_sha=new_sha)
             self.assertEqual((work / 'server.py').read_text(encoding='utf-8'), 'V = 999\n')
 
-            # Restore clean state -> fast-forward update succeeds
+            # Restore clean state -> fast-forward update succeeds even with .env present
             git_run(work, 'checkout', '--', 'server.py')
             res = upd.apply(target_sha=new_sha)
             self.assertEqual(res['mode'], 'git')
             self.assertEqual((work / 'server.py').read_text(encoding='utf-8'), 'V = 2\n')
             self.assertEqual(upd.current_commit(), new_sha)
+            self.assertEqual((work / '.env').read_text(encoding='utf-8'), 'PORT=8888\n')
+
+            # Diverged local history + dirty tracked file + untracked extra file -> force=True succeeds and preserves data/ & .env
+            (work / 'server.py').write_text('V = 777\n', encoding='utf-8')
+            git_run(work, 'add', 'server.py')
+            git_run(work, 'commit', '-m', 'Local diverged')
+            (work / 'server.py').write_text('V = 888\n', encoding='utf-8')
+            (work / 'extra_conflict.txt').write_text('SHOULD_BE_REMOVED', encoding='utf-8')
+
+            # Advance origin with another commit that touches the same untracked path
+            (seed / 'server.py').write_text('V = 3\n', encoding='utf-8')
+            (seed / 'extra_conflict.txt').write_text('FROM_REMOTE', encoding='utf-8')
+            git_run(seed, 'add', 'server.py', 'extra_conflict.txt')
+            git_run(seed, 'commit', '-m', 'Third')
+            git_run(seed, 'push', 'origin', 'main')
+            third_sha = git_run(seed, 'rev-parse', 'HEAD')
+
+            upd = Updater(work, store)
+            with self.assertRaisesRegex(RuntimeError, 'yerel değişiklik'):
+                upd.apply(target_sha=third_sha, force=False)
+
+            res_forced = upd.apply(target_sha=third_sha, force=True)
+            self.assertTrue(res_forced['forced'])
+            self.assertEqual(upd.current_commit(), third_sha)
+            self.assertEqual((work / 'server.py').read_text(encoding='utf-8'), 'V = 3\n')
+            self.assertEqual((work / 'extra_conflict.txt').read_text(encoding='utf-8'), 'FROM_REMOTE')
+            self.assertEqual((work / '.env').read_text(encoding='utf-8'), 'PORT=8888\n')
+            self.assertEqual((work / 'data' / 'keep.txt').read_text(encoding='utf-8'), 'DATA_OK')
+            self.assertFalse(upd.status()['dirty'])
+
+
+class EnvConfigTests(unittest.TestCase):
+    def test_load_env_file_parses_quotes_comments_export_and_bom(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_path = Path(tmp) / '.env'
+            content = (
+                '\ufeff# Yorum satiri\n'
+                '\n'
+                'PORT=9090 # inline yorum\n'
+                'export HOST = "127.0.0.1"\n'
+                "DATA_DIR='custom_data'\n"
+                'ESCAPED="line1\\nline2\\t\\"ok\\"\\\\"\n'
+                'URL_WITH_HASH=https://example.com/#frag\n'
+            )
+            env_path.write_text(content, encoding='utf-8')
+            parsed = load_env_file(env_path)
+            self.assertEqual(parsed['PORT'], '9090')
+            self.assertEqual(parsed['HOST'], '127.0.0.1')
+            self.assertEqual(parsed['DATA_DIR'], 'custom_data')
+            self.assertEqual(parsed['ESCAPED'], 'line1\nline2\t"ok"\\')
+            self.assertEqual(parsed['URL_WITH_HASH'], 'https://example.com/#frag')
+            self.assertEqual(load_env_file(Path(tmp) / 'missing.env'), {})
+
+    def test_resolve_server_config_precedence_and_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / '.env').write_text(
+                'HOST=127.0.0.1\nPORT=9100\nDATA_DIR=okul_veri\nNO_UPDATE_CHECK=true\nUPDATE_REPO=Okul/pano\nUPDATE_BRANCH=release\n',
+                encoding='utf-8',
+            )
+            cfg = resolve_server_config([], root=root, environ={})
+            self.assertEqual(cfg['host'], '127.0.0.1')
+            self.assertEqual(cfg['port'], 9100)
+            self.assertEqual(Path(cfg['data_dir']), root / 'okul_veri')
+            self.assertTrue(cfg['no_update_check'])
+            self.assertEqual(cfg['update_repo'], 'Okul/pano')
+            self.assertEqual(cfg['update_branch'], 'release')
+
+            # os.environ overrides .env, OKULPANO_* takes precedence over short alias
+            cfg_env = resolve_server_config([], root=root, environ={'PORT': '9200', 'OKULPANO_PORT': '9300', 'NO_UPDATE_CHECK': 'false'})
+            self.assertEqual(cfg_env['port'], 9300)
+            self.assertFalse(cfg_env['no_update_check'])
+
+            # CLI args override everything
+            cfg_cli = resolve_server_config(['--port', '8088', '--host', '0.0.0.0', '--no-update-check'], root=root, environ={'OKULPANO_PORT': '9300'})
+            self.assertEqual(cfg_cli['port'], 8088)
+            self.assertEqual(cfg_cli['host'], '0.0.0.0')
+            self.assertTrue(cfg_cli['no_update_check'])
+
+            # Custom --env-file missing should exit cleanly
+            with self.assertRaises(SystemExit):
+                resolve_server_config(['--env-file', 'yok.env'], root=root, environ={})
+
+            # Invalid port or bool rejected
+            for bad_port in ('0', '65536', 'abc'):
+                with self.assertRaises(ValueError):
+                    parse_port(bad_port)
+            with self.assertRaises(ValueError):
+                parse_bool('belki')
+
+            # Default update repo/branch passed to Updater
+            store = Store(root / 'data2', ROOT / 'seed.json')
+            upd = Updater(root, store, default_repo=cfg['update_repo'], default_branch=cfg['update_branch'])
+            self.assertEqual(upd.get_config(), {'repo': 'Okul/pano', 'branch': 'release'})
 
 
 if __name__ == '__main__':

@@ -134,12 +134,29 @@ Alt+F4 ile kiosk ekranından çıkabilirsiniz. Eski X11/Wayfire kurulumlarının
 
 Resmî başvuru: [Raspberry Pi kiosk rehberi](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/) ve [yapılandırma belgeleri](https://www.raspberrypi.com/documentation/computers/configuration.html).
 
+## Sunucu ayarları (.env)
+
+Port, dinleme adresi veya veri klasörü gibi sunucu ayarları proje kökündeki `.env` dosyasından yönetilebilir. Başlamak için `.env.example` dosyasını `.env` olarak kopyalayıp düzenleyin:
+
+```ini
+HOST=0.0.0.0
+PORT=8080
+DATA_DIR=data
+NO_UPDATE_CHECK=false
+# UPDATE_REPO=Refedev/okulpano
+# UPDATE_BRANCH=main
+```
+
+- Öncelik sırası: komut satırı parametresi (`--port`, `--host`, `--data-dir`, `--env-file`) > ortam değişkenleri (`OKULPANO_*` / kısa adlar) > `.env` > varsayılan değerler.
+- `deploy/install.sh` dosyası `.env` yoksa `.env.example` içinden oluşturur ve systemd servisini `.env` ayarlarını okuyacak biçimde kurar. `.env` git takibinin dışındadır ve yazılım güncellemelerinde korunur.
+
 ## Yazılım güncellemesi
 
 Sunucu her açılışta (arka planda) ve **Ayarlar → Yazılım güncellemesi** bölümündeki **Güncellemeleri denetle** düğmesine basıldığında herkese açık GitHub deposundan (`Refedev/okulpano`, `main` dalı) yeni sürüm olup olmadığını kontrol eder. İnternet yoksa normal şekilde çevrimdışı çalışmaya devam eder.
 
 - **Kullanıcı onayı zorunludur:** Güncelleme hiçbir zaman otomatik olarak yüklenmez; yalnızca yönetici panelinden onay verilip **Evet, güncelle ve yeniden başlat** düğmesine basıldığında uygulanır.
-- Güncelleme sırasında `data/` klasöründeki veritabanı, derslik/nöbet kayıtları, medya dosyaları ve yönetici şifresi korunur.
+- **Zorla güncelle (Force update):** Yerel dosya değişiklikleri nedeniyle normal güncelleme engellenirse **Zorla güncelle** düğmesi veya onay penceresindeki kutucuk ile yerel kod değişiklikleri görmezden gelinerek uzak dal sürümüne eşitlenir.
+- Güncelleme sırasında (zorla güncelleme dahil) `data/` klasöründeki veritabanı, derslik/nöbet kayıtları, medya dosyaları, yönetici şifresi ve `.env` dosyası korunur.
 - İşlem bitince sunucu kendini otomatik yeniden başlatır ve açık `/display` TV ekranları yeni sürümü otomatik yükler.
 - Eski `install.sh` sürümüyle kurulu Raspberry Pi cihazlarında güncelleme yazma izni için klasörde bir kez `bash deploy/install.sh` komutunu yeniden çalıştırın.
 
